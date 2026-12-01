@@ -14,7 +14,7 @@ namespace GetStoreApp.Services.Settings
         /// <summary>
         /// 根据传入的清理选项清理应用痕迹
         /// </summary>
-        internal static bool CleanAppTraceAsync(CleanKind cleanupArgs)
+        internal static bool CleanAppTrace(CleanKind cleanupArgs)
         {
             return cleanupArgs switch
             {

@@ -12,8 +12,6 @@ namespace GetStoreApp.WindowsAPI.PInvoke.Kernel32
     {
         private const string Kernel32 = "kernel32.dll";
 
-        internal const int MAX_PATH = 260;
-
         internal static nint INVALID_HANDLE_VALUE { get; } = -1;
 
         /// <summary>
@@ -109,35 +107,5 @@ namespace GetStoreApp.WindowsAPI.PInvoke.Kernel32
         [LibraryImport(Kernel32, EntryPoint = "Process32NextW", SetLastError = false), PreserveSig]
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static partial bool Process32Next(nint snapshot, ref PROCESSENTRY32 lppe);
-
-        /// <summary>
-        /// 从指定的文件或输入/输出 (I/O) 设备读取数据。 如果设备支持，则读取发生在文件指针指定的位置。
-        /// 此函数适用于同步操作和异步操作。 有关专为异步操作设计的类似函数，请参阅 ReadFileEx。
-        /// </summary>
-        /// <param name="hFile">
-        /// 设备句柄 (例如文件、文件流、物理磁盘、卷、控制台缓冲区、磁带驱动器、套接字、通信资源、mailslot 或管道) 。必须使用读取访问权限创建 <param name="hFile"> 参数。
-        /// 有关详细信息，请参阅通用访问权限和文件安全性和访问权限。对于异步读取操作，<param name="hFile"> 可以是使用 CreateFile 函数的 FILE_FLAG_OVERLAPPED 标志打开的任何句柄，
-        /// 也可以是套接字或 accept 函数返回的套接字句柄。
-        /// </param>
-        /// <param name="lpBuffer">
-        /// 指向接收从文件或设备读取数据的缓冲区的指针。此缓冲区必须在读取操作期间保持有效。 在读取操作完成之前，调用方不得使用此缓冲区。
-        /// </param>
-        /// <param name="nNumberOfBytesToRead">要读取的最多字节数。</param>
-        /// <param name="lpNumberOfBytesRead">
-        /// 指向使用同步 <param name="hFile"> 参数时接收读取的字节数的变量的指针。 ReadFile 将此值设置为零，然后再执行任何工作或错误检查。
-        /// 如果这是一个异步操作，请对此参数使用 NULL ，以避免潜在的错误结果。仅当 <param name="lpOverlapped"> 参数不为 NULL 时，此参数才可为 NULL。
-        /// Windows 7： 此参数不能为 NULL。
-        /// </param>
-        /// <param name="lpOverlapped">
-        /// 如果使用 FILE_FLAG_OVERLAPPED 打开 <param name="hFile"> 参数，则需要指向 OVERLAPPED 结构的指针，否则可为 NULL。
-        /// 如果使用 FILE_FLAG_OVERLAPPED打开 <param name="hFile">，则 <param name="lpOverlapped"> 参数必须指向有效且唯一的 OVERLAPPED 结构，否则该函数无法错误地报告读取操作已完成。
-        /// 对于支持字节偏移量的 <param name="hFile"> ，如果使用此参数，则必须指定从文件或设备开始读取的字节偏移量。 通过设置 OVERLAPPED 结构的 Offset 和 OffsetHigh 成员来指定此偏移量。
-        /// 对于不支持字节偏移量的 <param name="hFile">，将忽略 Offset 和 OffsetHigh。
-        /// 有关 lpOverlapped 和 FILE_FLAG_OVERLAPPED的不同组合的详细信息，请参阅“备注”部分和 “同步和文件位置 ”部分。
-        /// </param>
-        /// <returns>如果函数成功，则返回值为非零 (TRUE) 。如果函数失败或异步完成，则返回值为零，(FALSE) </returns>
-        [LibraryImport(Kernel32, EntryPoint = "ReadFile", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        internal static partial bool ReadFile(nint hFile, [Out] byte[] lpBuffer, uint nNumberOfBytesToRead, out uint lpNumberOfBytesRead, nint lpOverlapped);
     }
 }

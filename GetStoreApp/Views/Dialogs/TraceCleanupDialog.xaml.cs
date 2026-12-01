@@ -207,7 +207,7 @@ namespace GetStoreApp.Views.Dialogs
                 foreach (CleanKind cleanArgs in selectedCleanList)
                 {
                     // 清理并反馈回结果，修改相应的状态信息
-                    bool cleanResult = TraceCleanupService.CleanAppTraceAsync(cleanArgs);
+                    bool cleanResult = TraceCleanupService.CleanAppTrace(cleanArgs);
                     cleanSuccessfullyDict.TryAdd(cleanArgs, cleanResult);
                 }
 
