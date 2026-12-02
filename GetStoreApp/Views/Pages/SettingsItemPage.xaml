@@ -67,6 +67,7 @@
             <TabView.TabItemTemplate>
                 <DataTemplate x:DataType="x:String">
                     <TabViewItem
+                        FontSize="16"
                         Header="{x:Bind}"
                         IsClosable="False"
                         Style="{StaticResource TabViewSelectorBarItemStyle}" />

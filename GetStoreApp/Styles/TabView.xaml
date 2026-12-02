@@ -231,7 +231,7 @@
                                 Content=""
                                 ContentTemplate="{TemplateBinding HeaderTemplate}"
                                 ContentTransitions="{TemplateBinding ContentTransitions}"
-                                FontSize="16"
+                                FontSize="{TemplateBinding FontSize}"
                                 FontWeight="{TemplateBinding FontWeight}"
                                 Foreground="{ThemeResource PillItemForeground}"
                                 HighContrastAdjustment="None"
