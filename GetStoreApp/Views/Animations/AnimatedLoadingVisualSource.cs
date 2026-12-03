@@ -6,7 +6,7 @@
 //           8.2.250604.1+b02a3ee244
 //       
 //       Command:
-//           LottieGen -Language CSharp -Namespace GetStoreApp.Views.Animations -Public -WinUIVersion 3.0 -InputFile AnimatedLoadingVisualSource.json
+//           LottieGen -Language CSharp -Namespace GetStoreApp.Views.Animations -Internal -WinUIVersion 3.0 -InputFile AnimatedLoadingVisualSource.json
 //       
 //       Input file:
 //           AnimatedLoadingVisualSource.json (28974 bytes created 0:40+08:00 Nov 23 2026)
