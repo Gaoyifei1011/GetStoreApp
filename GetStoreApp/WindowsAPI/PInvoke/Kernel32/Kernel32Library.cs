@@ -12,6 +12,8 @@ namespace GetStoreApp.WindowsAPI.PInvoke.Kernel32
     {
         private const string Kernel32 = "kernel32.dll";
 
+        internal const int MAX_PATH = 260;
+
         internal static nint INVALID_HANDLE_VALUE { get; } = -1;
 
         /// <summary>

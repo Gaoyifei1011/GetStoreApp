@@ -6,7 +6,7 @@
 //           8.2.250604.1+b02a3ee244
 //       
 //       Command:
-//           LottieGen -Language CSharp -Namespace GetStoreAppInstaller.Views.Animations -Public -WinUIVersion 3.0 -InputFile AnimatedLoadingVisualSource.json
+//           LottieGen -Language CSharp -Namespace GetStoreAppInstaller.Views.Animations -Internal -WinUIVersion 3.0 -InputFile AnimatedLoadingVisualSource.json
 //       
 //       Input file:
 //           AnimatedLoadingVisualSource.json (28974 bytes created 0:40+08:00 Nov 23 2026)
@@ -196,7 +196,7 @@ namespace GetStoreAppInstaller.Views.Animations
 
             private ScalarKeyFrameAnimation CreateScalarKeyFrameAnimation(float initialProgress, float initialValue, CompositionEasingFunction initialEasingFunction)
             {
-                var result = _c.CreateScalarKeyFrameAnimation();
+                ScalarKeyFrameAnimation result = _c.CreateScalarKeyFrameAnimation();
                 result.Duration = TimeSpan.FromTicks(c_durationTicks);
                 result.InsertKeyFrame(initialProgress, initialValue, initialEasingFunction);
                 return result;
@@ -204,7 +204,7 @@ namespace GetStoreAppInstaller.Views.Animations
 
             private Vector2KeyFrameAnimation CreateVector2KeyFrameAnimation(float initialProgress, Vector2 initialValue, CompositionEasingFunction initialEasingFunction)
             {
-                var result = _c.CreateVector2KeyFrameAnimation();
+                Vector2KeyFrameAnimation result = _c.CreateVector2KeyFrameAnimation();
                 result.Duration = TimeSpan.FromTicks(c_durationTicks);
                 result.InsertKeyFrame(initialProgress, initialValue, initialEasingFunction);
                 return result;
@@ -212,7 +212,7 @@ namespace GetStoreAppInstaller.Views.Animations
 
             private Vector3KeyFrameAnimation CreateVector3KeyFrameAnimation(float initialProgress, Vector3 initialValue, CompositionEasingFunction initialEasingFunction)
             {
-                var result = _c.CreateVector3KeyFrameAnimation();
+                Vector3KeyFrameAnimation result = _c.CreateVector3KeyFrameAnimation();
                 result.Duration = TimeSpan.FromTicks(c_durationTicks);
                 result.InsertKeyFrame(initialProgress, initialValue, initialEasingFunction);
                 return result;
@@ -220,7 +220,7 @@ namespace GetStoreAppInstaller.Views.Animations
 
             private CompositionSpriteShape CreateSpriteShape(CompositionGeometry geometry, Matrix3x2 transformMatrix, CompositionBrush fillBrush)
             {
-                var result = _c.CreateSpriteShape(geometry);
+                CompositionSpriteShape result = _c.CreateSpriteShape(geometry);
                 result.TransformMatrix = transformMatrix;
                 result.FillBrush = fillBrush;
                 return result;
@@ -229,7 +229,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private AnimationController AnimationController_0()
             {
                 if (_animationController_0 is not null) { return _animationController_0; }
-                var result = _animationController_0 = _c.CreateAnimationController();
+                AnimationController result = _animationController_0 = _c.CreateAnimationController();
                 result.Pause();
                 BindProperty(_animationController_0, "Progress", "_.Progress", "_", _root);
                 return result;
@@ -280,10 +280,10 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionContainerShape ContainerShape()
             {
                 if (_containerShape is not null) { return _containerShape; }
-                var result = _containerShape = _c.CreateContainerShape();
+                CompositionContainerShape result = _containerShape = _c.CreateContainerShape();
                 result.CenterPoint = new Vector2(240F, 240F);
                 result.Offset = new Vector2(10F, 10F);
-                var shapes = result.Shapes;
+                CompositionShapeCollection shapes = result.Shapes;
                 // Transforms:  RotationDegrees:135, Offset:<200, 0>
                 shapes.Add(SpriteShape_00());
                 // Transforms:  RotationDegrees:90, Offset:<200, 0>
@@ -307,7 +307,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionEllipseGeometry Ellipse_40()
             {
                 if (_ellipse_40 is not null) { return _ellipse_40; }
-                var result = _ellipse_40 = _c.CreateEllipseGeometry();
+                CompositionEllipseGeometry result = _ellipse_40 = _c.CreateEllipseGeometry();
                 result.Center = new Vector2(40F, 40F);
                 result.Radius = new Vector2(40F, 40F);
                 return result;
@@ -320,9 +320,9 @@ namespace GetStoreAppInstaller.Views.Animations
             {
                 // Offset:<437.9899, 381.42136>, Rotation:135.00000072697185 degrees,
                 // Scale:<0.99999994, 0.99999994>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_00 is not null) { return _spriteShape_00; }
-                var result = _spriteShape_00 = CreateSpriteShape(geometry, new Matrix3x2(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostYellowGreen_FF83CC16()); ;
+                CompositionSpriteShape result = _spriteShape_00 = CreateSpriteShape(geometry, new Matrix3x2(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostYellowGreen_FF83CC16()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 return result;
@@ -334,9 +334,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_01()
             {
                 // Offset:<480, 200>, Rotation:90 degrees
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_01 is not null) { return _spriteShape_01; }
-                var result = _spriteShape_01 = CreateSpriteShape(geometry, new Matrix3x2(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostMediumSeaGreen_FF21C45D()); ;
+                CompositionSpriteShape result = _spriteShape_01 = CreateSpriteShape(geometry, new Matrix3x2(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostMediumSeaGreen_FF21C45D()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 return result;
@@ -349,9 +349,9 @@ namespace GetStoreAppInstaller.Views.Animations
             {
                 // Offset:<381.42136, 42.0101>, Rotation:44.99999927302816 degrees,
                 // Scale:<0.99999994, 0.99999994>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_02 is not null) { return _spriteShape_02; }
-                var result = _spriteShape_02 = CreateSpriteShape(geometry, new Matrix3x2(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
+                CompositionSpriteShape result = _spriteShape_02 = CreateSpriteShape(geometry, new Matrix3x2(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 return result;
@@ -363,9 +363,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_03()
             {
                 // Offset:<200, 0>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_03 is not null) { return _spriteShape_03; }
-                var result = _spriteShape_03 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostDarkTurquoise_FF05B5D4()); ;
+                CompositionSpriteShape result = _spriteShape_03 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostDarkTurquoise_FF05B5D4()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 return result;
@@ -378,9 +378,9 @@ namespace GetStoreAppInstaller.Views.Animations
             {
                 // Offset:<437.9899, 381.42136>, Rotation:135.00000072697185 degrees,
                 // Scale:<0.99999994, 0.99999994>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_04 is not null) { return _spriteShape_04; }
-                var result = _spriteShape_04 = CreateSpriteShape(geometry, new Matrix3x2(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
+                CompositionSpriteShape result = _spriteShape_04 = CreateSpriteShape(geometry, new Matrix3x2(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 return result;
             }
@@ -391,9 +391,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_05()
             {
                 // Offset:<480, 200>, Rotation:90 degrees
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_05 is not null) { return _spriteShape_05; }
-                var result = _spriteShape_05 = CreateSpriteShape(geometry, new Matrix3x2(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostRoyalBlue_FF3B81F5()); ;
+                CompositionSpriteShape result = _spriteShape_05 = CreateSpriteShape(geometry, new Matrix3x2(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostRoyalBlue_FF3B81F5()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 return result;
             }
@@ -405,9 +405,9 @@ namespace GetStoreAppInstaller.Views.Animations
             {
                 // Offset:<381.42136, 42.0101>, Rotation:44.99999927302816 degrees,
                 // Scale:<0.99999994, 0.99999994>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_06 is not null) { return _spriteShape_06; }
-                var result = _spriteShape_06 = CreateSpriteShape(geometry, new Matrix3x2(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostMediumSlateBlue_FF6266F1()); ;
+                CompositionSpriteShape result = _spriteShape_06 = CreateSpriteShape(geometry, new Matrix3x2(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostMediumSlateBlue_FF6266F1()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 return result;
             }
@@ -418,9 +418,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_07()
             {
                 // Offset:<200, 0>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_07 is not null) { return _spriteShape_07; }
-                var result = _spriteShape_07 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
+                CompositionSpriteShape result = _spriteShape_07 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 return result;
             }
@@ -434,7 +434,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_08()
             {
                 if (_spriteShape_08 is not null) { return _spriteShape_08; }
-                var result = _spriteShape_08 = _c.CreateSpriteShape(Ellipse_40());
+                CompositionSpriteShape result = _spriteShape_08 = _c.CreateSpriteShape(Ellipse_40());
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 result.FillBrush = ColorBrush_AlmostYellowGreen_FF83CC16();
@@ -450,7 +450,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_09()
             {
                 if (_spriteShape_09 is not null) { return _spriteShape_09; }
-                var result = _spriteShape_09 = _c.CreateSpriteShape(Ellipse_40());
+                CompositionSpriteShape result = _spriteShape_09 = _c.CreateSpriteShape(Ellipse_40());
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 result.FillBrush = ColorBrush_AlmostMediumSeaGreen_FF21C45D();
@@ -466,9 +466,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_10()
             {
                 // Offset:<1, 0>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_10 is not null) { return _spriteShape_10; }
-                var result = _spriteShape_10 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
+                CompositionSpriteShape result = _spriteShape_10 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 return result;
@@ -483,7 +483,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_11()
             {
                 if (_spriteShape_11 is not null) { return _spriteShape_11; }
-                var result = _spriteShape_11 = _c.CreateSpriteShape(Ellipse_40());
+                CompositionSpriteShape result = _spriteShape_11 = _c.CreateSpriteShape(Ellipse_40());
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.Offset = new Vector2(0F, 400F);
                 result.FillBrush = ColorBrush_AlmostDarkTurquoise_FF05B5D4();
@@ -499,9 +499,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_12()
             {
                 // Offset:<1, 0>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_12 is not null) { return _spriteShape_12; }
-                var result = _spriteShape_12 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
+                CompositionSpriteShape result = _spriteShape_12 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 return result;
             }
@@ -515,7 +515,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_13()
             {
                 if (_spriteShape_13 is not null) { return _spriteShape_13; }
-                var result = _spriteShape_13 = _c.CreateSpriteShape(Ellipse_40());
+                CompositionSpriteShape result = _spriteShape_13 = _c.CreateSpriteShape(Ellipse_40());
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.FillBrush = ColorBrush_AlmostRoyalBlue_FF3B81F5();
                 return result;
@@ -530,7 +530,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_14()
             {
                 if (_spriteShape_14 is not null) { return _spriteShape_14; }
-                var result = _spriteShape_14 = _c.CreateSpriteShape(Ellipse_40());
+                CompositionSpriteShape result = _spriteShape_14 = _c.CreateSpriteShape(Ellipse_40());
                 result.CenterPoint = new Vector2(40F, 40F);
                 result.FillBrush = ColorBrush_AlmostMediumSlateBlue_FF6266F1();
                 return result;
@@ -545,9 +545,9 @@ namespace GetStoreAppInstaller.Views.Animations
             private CompositionSpriteShape SpriteShape_15()
             {
                 // Offset:<1, 1>
-                var geometry = Ellipse_40();
+                CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_15 is not null) { return _spriteShape_15; }
-                var result = _spriteShape_15 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 1F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
+                CompositionSpriteShape result = _spriteShape_15 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 1F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
                 result.CenterPoint = new Vector2(40F, 40F);
                 return result;
             }
@@ -556,7 +556,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_00()
             {
                 if (_containerVisual_00 is not null) { return _containerVisual_00; }
-                var result = _containerVisual_00 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_00 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -568,7 +568,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_01()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -582,7 +582,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_02()
             {
                 if (_containerVisual_02 is not null) { return _containerVisual_02; }
-                var result = _containerVisual_02 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_02 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -597,7 +597,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_03()
             {
                 if (_containerVisual_03 is not null) { return _containerVisual_03; }
-                var result = _containerVisual_03 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_03 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(40F, 240F, 0F);
                 result.Offset = new Vector3(200F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -611,7 +611,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_04()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 480F);
                 // Shape tree root for layer:
@@ -623,7 +623,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_05()
             {
                 if (_containerVisual_05 is not null) { return _containerVisual_05; }
-                var result = _containerVisual_05 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_05 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -635,7 +635,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_06()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -649,7 +649,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_07()
             {
                 if (_containerVisual_07 is not null) { return _containerVisual_07; }
-                var result = _containerVisual_07 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_07 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -664,7 +664,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_08()
             {
                 if (_containerVisual_08 is not null) { return _containerVisual_08; }
-                var result = _containerVisual_08 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_08 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(40F, 240F, 0F);
                 result.Offset = new Vector3(200F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -678,7 +678,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_09()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 481F);
                 // Shape tree root for layer:
@@ -690,7 +690,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_10()
             {
                 if (_containerVisual_10 is not null) { return _containerVisual_10; }
-                var result = _containerVisual_10 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_10 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -702,7 +702,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_11()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -716,7 +716,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_12()
             {
                 if (_containerVisual_12 is not null) { return _containerVisual_12; }
-                var result = _containerVisual_12 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_12 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -731,7 +731,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_13()
             {
                 if (_containerVisual_13 is not null) { return _containerVisual_13; }
-                var result = _containerVisual_13 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_13 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(41F, 240F, 0F);
                 result.Offset = new Vector3(199F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -745,7 +745,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_14()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 480F);
                 // Shape tree root for layer:
@@ -757,7 +757,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_15()
             {
                 if (_containerVisual_15 is not null) { return _containerVisual_15; }
-                var result = _containerVisual_15 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_15 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -769,7 +769,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_16()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -783,7 +783,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_17()
             {
                 if (_containerVisual_17 is not null) { return _containerVisual_17; }
-                var result = _containerVisual_17 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_17 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -798,7 +798,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_18()
             {
                 if (_containerVisual_18 is not null) { return _containerVisual_18; }
-                var result = _containerVisual_18 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_18 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(40F, 240F, 0F);
                 result.Offset = new Vector3(200F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -812,7 +812,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_19()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(80F, 480F);
                 // Shape tree root for layer:
@@ -824,7 +824,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_20()
             {
                 if (_containerVisual_20 is not null) { return _containerVisual_20; }
-                var result = _containerVisual_20 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_20 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -836,7 +836,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_21()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -850,7 +850,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_22()
             {
                 if (_containerVisual_22 is not null) { return _containerVisual_22; }
-                var result = _containerVisual_22 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_22 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -865,7 +865,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_23()
             {
                 if (_containerVisual_23 is not null) { return _containerVisual_23; }
-                var result = _containerVisual_23 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_23 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(41F, 240F, 0F);
                 result.Offset = new Vector3(199F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -879,7 +879,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_24()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 81F);
                 // Shape tree root for layer:
@@ -891,7 +891,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_25()
             {
                 if (_containerVisual_25 is not null) { return _containerVisual_25; }
-                var result = _containerVisual_25 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_25 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -903,7 +903,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_26()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -917,7 +917,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_27()
             {
                 if (_containerVisual_27 is not null) { return _containerVisual_27; }
-                var result = _containerVisual_27 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_27 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -932,7 +932,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_28()
             {
                 if (_containerVisual_28 is not null) { return _containerVisual_28; }
-                var result = _containerVisual_28 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_28 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(40F, 240F, 0F);
                 result.Offset = new Vector3(200F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -946,7 +946,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_29()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 81F);
                 // Shape tree root for layer:
@@ -958,7 +958,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_30()
             {
                 if (_containerVisual_30 is not null) { return _containerVisual_30; }
-                var result = _containerVisual_30 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_30 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -970,7 +970,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_31()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -984,7 +984,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_32()
             {
                 if (_containerVisual_32 is not null) { return _containerVisual_32; }
-                var result = _containerVisual_32 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_32 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -999,7 +999,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_33()
             {
                 if (_containerVisual_33 is not null) { return _containerVisual_33; }
-                var result = _containerVisual_33 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_33 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(40F, 240F, 0F);
                 result.Offset = new Vector3(200F, 0F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -1013,7 +1013,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_34()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 81F);
                 // Shape tree root for layer:
@@ -1025,7 +1025,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_35()
             {
                 if (_containerVisual_35 is not null) { return _containerVisual_35; }
-                var result = _containerVisual_35 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_35 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
@@ -1037,7 +1037,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for  Scale(1,1,0)
             private ContainerVisual ContainerVisual_36()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
                 result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
@@ -1051,7 +1051,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_37()
             {
                 if (_containerVisual_37 is not null) { return _containerVisual_37; }
-                var result = _containerVisual_37 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_37 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(240F, 240F, 0F);
                 result.Offset = new Vector3(10F, 10F, 0F);
                 // Transforms for
@@ -1066,7 +1066,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual ContainerVisual_38()
             {
                 if (_containerVisual_38 is not null) { return _containerVisual_38; }
-                var result = _containerVisual_38 = _c.CreateContainerVisual();
+                ContainerVisual result = _containerVisual_38 = _c.CreateContainerVisual();
                 result.CenterPoint = new Vector3(41F, 241F, 0F);
                 result.Offset = new Vector3(199F, -1F, 0F);
                 result.Scale = new Vector3(1F, 1F, 0F);
@@ -1080,7 +1080,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Transforms for
             private ContainerVisual ContainerVisual_39()
             {
-                var result = _c.CreateContainerVisual();
+                ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
                 result.Size = new Vector2(81F, 81F);
                 // Shape tree root for layer:
@@ -1092,10 +1092,10 @@ namespace GetStoreAppInstaller.Views.Animations
             private ContainerVisual Root()
             {
                 if (_root is not null) { return _root; }
-                var result = _root = _c.CreateContainerVisual();
-                var propertySet = result.Properties;
+                ContainerVisual result = _root = _c.CreateContainerVisual();
+                CompositionPropertySet propertySet = result.Properties;
                 propertySet.InsertScalar("Progress", 0F);
-                var children = result.Children;
+                VisualCollection children = result.Children;
                 // Layer aggregator
                 children.InsertAtTop(ShapeVisual_0());
                 // PreComp layer:
@@ -1135,7 +1135,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private InsetClip InsetClip_0()
             {
                 if (_insetClip_0 is not null) { return _insetClip_0; }
-                var result = _insetClip_0 = _c.CreateInsetClip();
+                InsetClip result = _insetClip_0 = _c.CreateInsetClip();
                 return result;
             }
 
@@ -1144,7 +1144,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_0()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 119.76.
                 result.InsertKeyFrame(0.499000013F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1155,7 +1155,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_1()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 118.02.
                 result.InsertKeyFrame(0.491750002F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1166,7 +1166,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_2()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 115.62.
                 result.InsertKeyFrame(0.481750011F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1177,7 +1177,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_3()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 112.02.
                 result.InsertKeyFrame(0.466749996F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1188,7 +1188,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_4()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 107.22.
                 result.InsertKeyFrame(0.446749985F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1199,7 +1199,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_5()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 101.22.
                 result.InsertKeyFrame(0.421750009F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1210,7 +1210,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_6()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 92.22.
                 result.InsertKeyFrame(0.384249985F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1221,7 +1221,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation OpacityScalarAnimation_1_to_0_7()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 1F, HoldThenStepEasingFunction());
                 // Frame 80.16.
                 result.InsertKeyFrame(0.333999991F, 0F, HoldThenStepEasingFunction());
                 return result;
@@ -1235,7 +1235,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_0_to_45_0()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
                 // Frame 107.22.
                 result.InsertKeyFrame(0.446749985F, 0F, HoldThenStepEasingFunction());
                 // Frame 112.02.
@@ -1251,7 +1251,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_0_to_45_1()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
                 // Frame 38.16.
                 result.InsertKeyFrame(0.158999994F, 0F, HoldThenStepEasingFunction());
                 // Frame 80.16.
@@ -1265,7 +1265,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_0_to_184p05()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
                 // Frame 120.
                 result.InsertKeyFrame(0.5F, 0F, HoldThenStepEasingFunction());
                 // Frame 120.06.
@@ -1284,7 +1284,7 @@ namespace GetStoreAppInstaller.Views.Animations
             {
                 // Frame 0.
                 if (_rotationAngleInDegreesScalarAnimation_0_to_450 is not null) { return _rotationAngleInDegreesScalarAnimation_0_to_450; }
-                var result = _rotationAngleInDegreesScalarAnimation_0_to_450 = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = _rotationAngleInDegreesScalarAnimation_0_to_450 = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
                 // Frame 0.95.
                 result.InsertKeyFrame(0.00394976232F, 143.050003F, _c.CreateCubicBezierEasingFunction(new Vector2(0.0769999996F, 0.395999998F), new Vector2(0F, 0.726000011F)));
                 // Frame 1.87.
@@ -1326,7 +1326,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_45_to_90_0()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 45F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 45F, HoldThenStepEasingFunction());
                 // Frame 112.02.
                 result.InsertKeyFrame(0.466749996F, 45F, HoldThenStepEasingFunction());
                 // Frame 115.62.
@@ -1342,7 +1342,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_45_to_90_1()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 45F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 45F, HoldThenStepEasingFunction());
                 // Frame 80.16.
                 result.InsertKeyFrame(0.333999991F, 45F, HoldThenStepEasingFunction());
                 // Frame 92.22.
@@ -1358,7 +1358,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_90_to_135_0()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 90F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 90F, HoldThenStepEasingFunction());
                 // Frame 115.62.
                 result.InsertKeyFrame(0.481750011F, 90F, HoldThenStepEasingFunction());
                 // Frame 118.02.
@@ -1374,7 +1374,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_90_to_135_1()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 90F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 90F, HoldThenStepEasingFunction());
                 // Frame 92.22.
                 result.InsertKeyFrame(0.384249985F, 90F, HoldThenStepEasingFunction());
                 // Frame 101.22.
@@ -1390,7 +1390,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_135_to_180_0()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 135F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 135F, HoldThenStepEasingFunction());
                 // Frame 118.02.
                 result.InsertKeyFrame(0.491750002F, 135F, HoldThenStepEasingFunction());
                 // Frame 119.76.
@@ -1406,7 +1406,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private ScalarKeyFrameAnimation RotationAngleInDegreesScalarAnimation_135_to_180_1()
             {
                 // Frame 0.
-                var result = CreateScalarKeyFrameAnimation(0F, 135F, HoldThenStepEasingFunction());
+                ScalarKeyFrameAnimation result = CreateScalarKeyFrameAnimation(0F, 135F, HoldThenStepEasingFunction());
                 // Frame 101.22.
                 result.InsertKeyFrame(0.421750009F, 135F, HoldThenStepEasingFunction());
                 // Frame 107.22.
@@ -1417,7 +1417,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Layer aggregator
             private ShapeVisual ShapeVisual_0()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(500F, 500F);
                 // Transforms:
                 result.Shapes.Add(ContainerShape());
@@ -1431,7 +1431,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_1()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 480F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_08());
@@ -1445,7 +1445,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_2()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 481F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_09());
@@ -1459,7 +1459,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_3()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 480F);
                 // Offset:<1, 0>
                 result.Shapes.Add(SpriteShape_10());
@@ -1473,7 +1473,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_4()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(80F, 480F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_11());
@@ -1487,7 +1487,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_5()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 81F);
                 // Offset:<1, 0>
                 result.Shapes.Add(SpriteShape_12());
@@ -1501,7 +1501,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_6()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 81F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_13());
@@ -1515,7 +1515,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_7()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 81F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_14());
@@ -1529,7 +1529,7 @@ namespace GetStoreAppInstaller.Views.Animations
             // Shape tree root for layer:
             private ShapeVisual ShapeVisual_8()
             {
-                var result = _c.CreateShapeVisual();
+                ShapeVisual result = _c.CreateShapeVisual();
                 result.Size = new Vector2(81F, 81F);
                 // Offset:<1, 1>
                 result.Shapes.Add(SpriteShape_15());
@@ -1539,7 +1539,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private StepEasingFunction HoldThenStepEasingFunction()
             {
                 if (_holdThenStepEasingFunction is not null) { return _holdThenStepEasingFunction; }
-                var result = _holdThenStepEasingFunction = _c.CreateStepEasingFunction();
+                StepEasingFunction result = _holdThenStepEasingFunction = _c.CreateStepEasingFunction();
                 result.IsFinalStepSingleFrame = true;
                 return result;
             }
@@ -1551,7 +1551,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_00()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 162.
                 result.InsertKeyFrame(0.675000012F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 212.4.
@@ -1570,7 +1570,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_01()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 155.88.
                 result.InsertKeyFrame(0.649500012F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 208.08.
@@ -1589,7 +1589,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_02()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 149.88.
                 result.InsertKeyFrame(0.624499977F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 204.12.
@@ -1608,7 +1608,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_03()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 143.82.
                 result.InsertKeyFrame(0.599250019F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 199.68.
@@ -1627,7 +1627,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_04()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 137.82.
                 result.InsertKeyFrame(0.574249983F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 195.72.
@@ -1646,7 +1646,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_05()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 132.12.
                 result.InsertKeyFrame(0.550499976F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 191.52.
@@ -1665,7 +1665,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_06()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 126.
                 result.InsertKeyFrame(0.524999976F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 187.44.
@@ -1684,7 +1684,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_07()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 120.
                 result.InsertKeyFrame(0.5F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 183.
@@ -1700,7 +1700,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_08()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(1F, 1F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(1F, 1F), HoldThenStepEasingFunction());
                 // Frame 119.76.
                 result.InsertKeyFrame(0.499000013F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 240.
@@ -1718,7 +1718,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_09()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 18.
                 result.InsertKeyFrame(0.075000003F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 66.
@@ -1736,7 +1736,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_10()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 17.4.
                 result.InsertKeyFrame(0.0724999979F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 65.4.
@@ -1754,7 +1754,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_11()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 16.8.
                 result.InsertKeyFrame(0.0700000003F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 64.8.
@@ -1772,7 +1772,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_12()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 15.
                 result.InsertKeyFrame(0.0625F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 63.
@@ -1790,7 +1790,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_13()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 12.6.
                 result.InsertKeyFrame(0.0524999984F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 60.6.
@@ -1808,7 +1808,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_14()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 9.
                 result.InsertKeyFrame(0.0375000015F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 57.
@@ -1826,7 +1826,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_15()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 4.8.
                 result.InsertKeyFrame(0.0199999996F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 52.8.
@@ -1844,7 +1844,7 @@ namespace GetStoreAppInstaller.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_16()
             {
                 // Frame 0.
-                var result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 48.
                 result.InsertKeyFrame(0.200000003F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
@@ -1855,7 +1855,7 @@ namespace GetStoreAppInstaller.Views.Animations
             {
                 // Frame 0.
                 if (_scaleVector3Animation is not null) { return _scaleVector3Animation; }
-                var result = _scaleVector3Animation = CreateVector3KeyFrameAnimation(0F, new Vector3(0.699999988F, 0.699999988F, 0F), HoldThenStepEasingFunction());
+                Vector3KeyFrameAnimation result = _scaleVector3Animation = CreateVector3KeyFrameAnimation(0F, new Vector3(0.699999988F, 0.699999988F, 0F), HoldThenStepEasingFunction());
                 // Frame 120.
                 result.InsertKeyFrame(0.5F, new Vector3(1F, 1F, 0F), CubicBezierEasingFunction_2());
                 return result;
