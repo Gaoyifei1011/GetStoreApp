@@ -58,6 +58,7 @@
             <Expander
                 Grid.Row="0"
                 Margin="30,0,30,2"
+                Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 Background="{ThemeResource ExpanderHeaderBackground}"
@@ -106,7 +107,7 @@
                 </Expander.Header>
 
                 <!--  TODO：使用 TableView With DataTemplate 进行优化  -->
-                <Grid Margin="0,0,10,0" RowSpacing="3">
+                <Grid Margin="0,16,0,16" RowSpacing="3">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -123,7 +124,7 @@
                     <TextBlock
                         Grid.Row="0"
                         Grid.Column="0"
-                        Margin="0,0,25,0"
+                        Margin="44,0,25,0"
                         HorizontalAlignment="Left"
                         FontSize="17"
                         Text="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/BasicInformation')}"
@@ -160,7 +161,7 @@
                     <TextBlock
                         Grid.Row="2"
                         Grid.Column="0"
-                        Margin="0,0,25,0"
+                        Margin="44,0,25,0"
                         HorizontalAlignment="Left"
                         FontSize="17"
                         Text="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/PublisherInformation')}"
@@ -197,7 +198,7 @@
                     <TextBlock
                         Grid.Row="4"
                         Grid.Column="0"
-                        Margin="0,0,25,0"
+                        Margin="44,0,25,0"
                         HorizontalAlignment="Left"
                         FontSize="17"
                         Text="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/PackageInformation')}"
@@ -261,6 +262,7 @@
 
                 <!--  TODO：未来迁移到 TableView  -->
                 <ListView
+                    Margin="0,-2,0,0"
                     CornerRadius="0"
                     ItemsSource="{x:Bind AppListEntryCollection}"
                     SelectionMode="None">
@@ -284,7 +286,7 @@
                                 Height="60"
                                 Padding="44,0,12,0"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="0,0,0,1"
+                                BorderThickness="0,1,0,0"
                                 CornerRadius="0">
 
                                 <Grid.ColumnDefinitions>
@@ -424,6 +426,7 @@
 
                 <!--  TODO：未来迁移到 TableView  -->
                 <ListView
+                    Margin="0,-2,0,0"
                     CornerRadius="0"
                     ItemsSource="{x:Bind DependencyCollection}"
                     SelectionMode="None">
@@ -448,7 +451,7 @@
                                 Height="60"
                                 Padding="44,0,12,0"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="0,0,0,1"
+                                BorderThickness="0,1,0,0"
                                 CornerRadius="0">
 
                                 <Grid.ColumnDefinitions>
