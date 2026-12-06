@@ -280,7 +280,8 @@
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
-                IsExpanded="True">
+                IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
                 <customcontrol:SettingsExpander.Header>
                     <TextBlock
@@ -372,7 +373,8 @@
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
-                IsExpanded="True">
+                IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
                 <customcontrol:SettingsExpander.Header>
                     <TextBlock
@@ -457,7 +459,8 @@
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
-                IsExpanded="True">
+                IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
                 <customcontrol:SettingsExpander.Header>
                     <TextBlock

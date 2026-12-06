@@ -52,7 +52,8 @@
             <customcontrol:SettingsExpander
                 Background="{ThemeResource ExpanderHeaderBackground}"
                 Header="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/AppInformation')}"
-                IsExpanded="True">
+                IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
                 <customcontrol:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE946;" />
@@ -64,7 +65,7 @@
                     <customcontrol:SettingsCard
                         HorizontalContentAlignment="Stretch"
                         ContentAlignment="Vertical"
-                        Style="{StaticResource DefaultSettingsExpanderStyle}">
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <!--  TODO：使用 TableView With DataTemplate 进行优化  -->
                         <Grid Margin="0,8" RowSpacing="3">
                             <Grid.RowDefinitions>
@@ -194,6 +195,7 @@
                 Header="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/AppListEntry')}"
                 IsExpanded="True"
                 ItemsSource="{x:Bind AppListEntryCollection}"
+                Style="{StaticResource DefaultSettingsExpanderStyle}"
                 Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AppListEntryCollection.Count), Mode=OneWay}">
 
                 <customcontrol:SettingsExpander.HeaderIcon>
@@ -294,6 +296,7 @@
                 Header="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/DependencyInformation')}"
                 IsExpanded="True"
                 ItemsSource="{x:Bind DependencyCollection}"
+                Style="{StaticResource DefaultSettingsExpanderStyle}"
                 Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(DependencyCollection.Count), Mode=OneWay}">
 
                 <customcontrol:SettingsExpander.HeaderIcon>
