@@ -2,11 +2,11 @@
     x:Class="GetStoreApp.Views.Pages.SettingsWinGetPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:customcontrol="using:GetStoreApp.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:GetStoreApp.Models"
     xmlns:rootservice="using:GetStoreApp.Services.Root"
-    xmlns:system="using:System"
     NavigationCacheMode="Enabled"
     mc:Ignorable="d">
 
@@ -16,214 +16,84 @@
         VerticalScrollBarVisibility="Auto"
         VerticalScrollMode="Enabled">
 
-        <Grid Margin="30,0,30,30">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <StackPanel Margin="30,0,30,30" Spacing="2">
             <!--  WinGet 来源  -->
-            <Grid
-                Grid.Row="0"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSource')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEA42;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xEA42;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSource')}" />
-
-                    <TextBlock
-                        x:Name="WinGetSourceDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button
+                        Width="30"
+                        Height="30"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource AlternateCloseButtonStyle}">
+                        <FontIcon FontSize="18" Glyph="&#xE82F;" />
 
                         <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceDescription')}" Visibility="{x:Bind WinGetSourceDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
+                            <ToolTip>
+                                <TextBlock>
+                                    <Run Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/CurrentWinGetSource')}" />
+                                    <Run Text="{x:Bind CurrentWinGetSource.DisplayMember, Mode=OneWay}" />
+                                </TextBlock>
+                            </ToolTip>
                         </ToolTipService.ToolTip>
-                    </TextBlock>
+                    </Button>
+
+                    <ComboBox
+                        VerticalAlignment="Center"
+                        ItemsSource="{x:Bind WinGetSourceList}"
+                        SelectedItem="{x:Bind WinGetSource, Mode=OneWay}"
+                        SelectionChanged="{x:Bind OnWinGetSourceSelectionChanged}"
+                        Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                <TextBlock Text="{x:Bind DisplayMember}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Width="30"
-                    Height="30"
-                    Margin="0,0,6,0"
-                    Padding="0"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource AlternateCloseButtonStyle}">
-                    <FontIcon FontSize="18" Glyph="&#xE82F;" />
-
-                    <ToolTipService.ToolTip>
-                        <ToolTip>
-                            <TextBlock>
-                                <Run Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/CurrentWinGetSource')}" />
-                                <Run Text="{x:Bind CurrentWinGetSource.DisplayMember, Mode=OneWay}" />
-                            </TextBlock>
-                        </ToolTip>
-                    </ToolTipService.ToolTip>
-                </Button>
-
-                <ComboBox
-                    Grid.Column="3"
-                    VerticalAlignment="Center"
-                    ItemsSource="{x:Bind WinGetSourceList}"
-                    SelectedItem="{x:Bind WinGetSource, Mode=OneWay}"
-                    SelectionChanged="{x:Bind OnWinGetSourceSelectionChanged}"
-                    Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
-
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="model:ComboBoxItemModel">
-                            <TextBlock Text="{x:Bind DisplayMember}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  WinGet 数据源配置  -->
-            <Grid
-                Grid.Row="1"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Click="{x:Bind OnConfigurationClicked}"
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceConfigurationDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceConfiguration')}"
+                IsClickEnabled="True"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xE958;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceConfiguration')}" />
-
-                    <TextBlock
-                        x:Name="WinGetSourceConfigurationDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceConfigurationDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSourceConfigurationDescription')}" Visibility="{x:Bind WinGetSourceConfigurationDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    Click="{x:Bind OnConfigurationClicked}"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/Configuration')}" />
-            </Grid>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE958;" />
+                </customcontrol:SettingsCard.HeaderIcon>
+            </customcontrol:SettingsCard>
 
             <!--  WinGet 设置  -->
-            <Grid
-                Grid.Row="2"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSettings')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE713;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xE713;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <HyperlinkButton Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/LearnConfig')}" NavigateUri="https://learn.microsoft.com/windows/package-manager/winget/settings" />
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSettings')}" />
-
-                    <TextBlock
-                        x:Name="WinGetSettingsDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSettingsDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/WinGetSettingsDescription')}" Visibility="{x:Bind WinGetSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                    <Button
+                        Click="{x:Bind OnOpenWinGetSettingsClicked}"
+                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/Open')}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/OpenConfigurationFile')}" />
                 </StackPanel>
-
-                <HyperlinkButton
-                    Grid.Column="2"
-                    Margin="0,0,6,0"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/LearnConfig')}"
-                    NavigateUri="https://learn.microsoft.com/windows/package-manager/winget/settings" />
-
-                <Button
-                    Grid.Column="3"
-                    Click="{x:Bind OnOpenWinGetSettingsClicked}"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/Open')}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGet/OpenConfigurationFile')}" />
-            </Grid>
-        </Grid>
+            </customcontrol:SettingsCard>
+        </StackPanel>
     </ScrollViewer>
 </Page>

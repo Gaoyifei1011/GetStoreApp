@@ -3,7 +3,6 @@
   "AllowUnsignedPackageDescription": "אפשר התקנת חבילות התקנה לא חתומות",
   "AllowUnsignedPackageOffContent": "לא",
   "AllowUnsignedPackageOnContent": "כן",
-  "Configuration": "Configuration",
   "DeveloperOptions": "אפשרויות מפתחים",
   "ForceAppShutdown": "כפה סגירת יישום",
   "ForceAppShutdownDescription": "בעת התקנת יישום, כפה סגירת תהליכים המשויכים לחבילה",
@@ -13,8 +12,8 @@
   "ForceTargetAppShutdownDescription": "בעת התקנת יישום, כפה סגירת תהליכים המשויכים לחבילה",
   "ForceTargetAppShutdownOffContent": "לא",
   "ForceTargetAppShutdownOnContent": "כן",
-  "PackageVolume": "הגדרות אזור אחסון לחבילה",  
-  "PackageVolumeDescription": "התאם אישית, הוסף, הסר או ערוך את אזור האחסון של החבילה",  
+  "PackageVolume": "הגדרות אזור אחסון לחבילה",
+  "PackageVolumeDescription": "התאם אישית, הוסף, הסר או ערוך את אזור האחסון של החבילה",
   "PackageVolumeOffContent": "לא",
   "PackageVolumeOnContent": "כן"
 }

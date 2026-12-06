@@ -74,7 +74,10 @@
             </CommandBar.Content>
 
             <CommandBar.PrimaryCommands>
-                <AppBarElementContainer Width="48" VerticalContentAlignment="Center">
+                <AppBarElementContainer
+                    Width="48"
+                    Margin="4,0,-4,0"
+                    VerticalContentAlignment="Center">
                     <Button
                         MinHeight="36"
                         VerticalAlignment="Center"

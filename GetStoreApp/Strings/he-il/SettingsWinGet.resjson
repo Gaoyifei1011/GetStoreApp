@@ -1,7 +1,6 @@
 {
   "AppInstaller": "מתקין תוכנה",
   "BuiltInApp": "מובנה באפליקציה",
-  "Configuration": "תצורה",
   "CurrentWinGetSource": "מקור WinGet הנוכחי: ",
   "LearnConfig": "למד על התצורה",
   "Open": "פתח",

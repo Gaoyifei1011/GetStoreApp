@@ -1,7 +1,6 @@
 ﻿{
   "AppInstaller": "App package installer",
   "BuiltInApp": "Built-in app",
-  "Configuration": "Configuration",
   "CurrentWinGetSource": "Current WinGet source: ",
   "LearnConfig": "Learn config",
   "Open": "Open",

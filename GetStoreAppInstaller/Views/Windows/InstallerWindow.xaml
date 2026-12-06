@@ -798,7 +798,7 @@
                                         Padding="0,6,0,6"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True">
 
                                         <Expander.Header>
@@ -1201,7 +1201,7 @@
                                         Padding="0,6,0,6"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True"
                                         Visibility="{x:Bind IsUpdateSettingsExisted, Mode=OneWay}">
 
@@ -1386,7 +1386,7 @@
                                         Padding="0"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True"
                                         Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TargetDeviceFamilyCollection.Count), Mode=OneWay}">
 
@@ -1646,7 +1646,7 @@
                                         Padding="0"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True"
                                         Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(DependencyCollection.Count), Mode=OneWay}">
 
@@ -2205,7 +2205,7 @@
                                         Padding="0"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True"
                                         Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CapabilityCollection.Count), Mode=OneWay}">
 
@@ -2311,7 +2311,7 @@
                                         Padding="0"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True"
                                         Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ApplicationCollection.Count), Mode=OneWay}">
 
@@ -2633,7 +2633,7 @@
                                         Padding="0"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{ThemeResource ExpanderHeaderBackground}"
                                         IsExpanded="True"
                                         Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(LanguageCollection.Count), Mode=OneWay}">
 

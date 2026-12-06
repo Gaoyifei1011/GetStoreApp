@@ -3,7 +3,6 @@
   "AllowUnsignedPackageDescription": "允许安装未签名的安装包",
   "AllowUnsignedPackageOffContent": "否",
   "AllowUnsignedPackageOnContent": "是",
-  "Configuration": "配置",
   "DeveloperOptions": "开发者选项",
   "ForceAppShutdown": "强制关闭应用",
   "ForceAppShutdownDescription": "安装应用时强制关闭与包关联的进程",

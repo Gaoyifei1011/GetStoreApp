@@ -2,7 +2,7 @@
     x:Class="GetStoreApp.Views.Pages.WinGetAppsVersionOptionsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:converter="using:GetStoreApp.Helpers.Converters"
+    xmlns:customcontrol="using:GetStoreApp.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enum="using:GetStoreApp.Extensions.DataType.Enums"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -36,7 +36,6 @@
 
                 <CommandBar.Content>
                     <TextBlock
-                        Grid.Column="0"
                         Margin="6,0,0,0"
                         VerticalAlignment="Center"
                         Text="{x:Bind WinGetAppsOptionsTitle, Mode=OneWay}" />
@@ -74,71 +73,22 @@
                 VerticalScrollBarVisibility="Visible"
                 VerticalScrollMode="Enabled">
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <StackPanel Spacing="2">
                     <!--  忽略安装程序哈希检查失败  -->
-                    <Grid
-                        Grid.Row="0"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind AllowHashMismatch, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnAllowHashMismatchToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  安装包架构  -->
-                    <Grid
-                        Grid.Row="1"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageArchitecture')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageArchitecture')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageArchitectureList}"
                             SelectedItem="{x:Bind PackageArchitecture, Mode=OneWay}"
@@ -151,33 +101,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  安装包安装范围  -->
-                    <Grid
-                        Grid.Row="2"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallScopeList}"
                             SelectedItem="{x:Bind PackageInstallScope, Mode=OneWay}"
@@ -190,36 +119,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  安装程序下载到的目录  -->
-                    <Grid
-                        Grid.Row="3"
-                        Height="60"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageDownloadPath')}" Style="{StaticResource DefaultSettingsCardStyle}">
+                        <customcontrol:SettingsCard.Description>
                             <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageDownloadPath')}" />
-
-                            <TextBlock
-                                Margin="0,0,5,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
@@ -241,12 +146,9 @@
                                     </ToolTip>
                                 </ToolTipService.ToolTip>
                             </TextBlock>
-                        </StackPanel>
+                        </customcontrol:SettingsCard.Description>
 
-                        <DropDownButton
-                            Grid.Column="1"
-                            Margin="6,0,0,0"
-                            Content="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ChangeFolder')}">
+                        <DropDownButton Margin="0,0,2,0" Content="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ChangeFolder')}">
 
                             <DropDownButton.Flyout>
                                 <MenuFlyout Placement="Bottom">
@@ -289,8 +191,8 @@
                                 </MenuFlyout>
                             </DropDownButton.Flyout>
                         </DropDownButton>
-                    </Grid>
-                </Grid>
+                    </customcontrol:SettingsCard>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
 
@@ -316,7 +218,6 @@
 
                 <CommandBar.Content>
                     <TextBlock
-                        Grid.Column="0"
                         Margin="6,0,0,0"
                         VerticalAlignment="Center"
                         Text="{x:Bind WinGetAppsOptionsTitle, Mode=OneWay}" />
@@ -354,172 +255,55 @@
                 VerticalScrollBarVisibility="Visible"
                 VerticalScrollMode="Enabled">
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <StackPanel Spacing="2">
                     <!--  忽略安装程序哈希检查失败  -->
-                    <Grid
-                        Grid.Row="0"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind AllowHashMismatch, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnAllowHashMismatchToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否跳过商店策略检查  -->
-                    <Grid
-                        Grid.Row="1"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheck')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheck')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind BypassIsStoreClientBlockedPolicyCheck, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheckOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheckOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnBypassIsStoreClientBlockedPolicyCheckToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否允许升级到某一个未知版本  -->
-                    <Grid
-                        Grid.Row="2"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersion')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersion')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind AllowUpgradeToUnknownVersion, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersionOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersionOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnAllowUpgradeToUnknownVersionToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否强制安装  -->
-                    <Grid
-                        Grid.Row="3"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstall')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstall')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind ForceInstall, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstallOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstallOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnForceInstallToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  安装包安装范围  -->
-                    <Grid
-                        Grid.Row="4"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallScopeList}"
                             SelectedItem="{x:Bind PackageInstallScope, Mode=OneWay}"
@@ -532,33 +316,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  应用安装模式  -->
-                    <Grid
-                        Grid.Row="5"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallMode')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallMode')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallModeList}"
                             SelectedItem="{x:Bind PackageInstallMode, Mode=OneWay}"
@@ -571,37 +334,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  应用安装路径  -->
-                    <Grid
-                        Grid.Row="6"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallPath')}" Style="{StaticResource DefaultSettingsCardStyle}">
+                        <customcontrol:SettingsCard.Description>
                             <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallPath')}" />
-
-                            <TextBlock
-                                Margin="0,0,5,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
@@ -623,94 +361,51 @@
                                     </ToolTip>
                                 </ToolTipService.ToolTip>
                             </TextBlock>
-                        </StackPanel>
+                        </customcontrol:SettingsCard.Description>
 
                         <Button
-                            Grid.Column="1"
-                            Margin="6,0,0,0"
+                            Margin="0,0,2,0"
                             Click="{x:Bind OnChangePackageInstallPathClicked}"
                             Content="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ChangeFolder')}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  允许的处理器架构  -->
-                    <Grid
-                        Grid.Row="7"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowedArchitectures')}" Style="{StaticResource DefaultSettingsCardStyle}">
+                        <StackPanel
+                            Margin="0,0,2,0"
+                            Orientation="Horizontal"
+                            Spacing="4">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                            <ToggleButton
+                                Click="{x:Bind OnProcessorArchitectureClicked}"
+                                Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X86)}"
+                                IsChecked="{x:Bind IsX86ProcessorArchitecture, Mode=OneWay}"
+                                Tag="{x:Bind winrtsystem:ProcessorArchitecture.X86}" />
 
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowedArchitectures')}" />
+                            <ToggleButton
+                                Click="{x:Bind OnProcessorArchitectureClicked}"
+                                Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X64)}"
+                                IsChecked="{x:Bind IsX64ProcessorArchitecture, Mode=OneWay}"
+                                Tag="{x:Bind winrtsystem:ProcessorArchitecture.X64}" />
 
-                        <ToggleButton
-                            Grid.Column="1"
-                            Margin="6,0,4,0"
-                            Click="{x:Bind OnProcessorArchitectureClicked}"
-                            Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X86)}"
-                            IsChecked="{x:Bind IsX86ProcessorArchitecture, Mode=OneWay}"
-                            Tag="{x:Bind winrtsystem:ProcessorArchitecture.X86}" />
-
-                        <ToggleButton
-                            Grid.Column="2"
-                            Margin="0,0,4,0"
-                            Click="{x:Bind OnProcessorArchitectureClicked}"
-                            Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X64)}"
-                            IsChecked="{x:Bind IsX64ProcessorArchitecture, Mode=OneWay}"
-                            Tag="{x:Bind winrtsystem:ProcessorArchitecture.X64}" />
-
-                        <ToggleButton
-                            Grid.Column="3"
-                            Click="{x:Bind OnProcessorArchitectureClicked}"
-                            Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.Arm64)}"
-                            IsChecked="{x:Bind IsArm64ProcessorArchitecture, Mode=OneWay}"
-                            Tag="{x:Bind winrtsystem:ProcessorArchitecture.Arm64}" />
-                    </Grid>
+                            <ToggleButton
+                                Click="{x:Bind OnProcessorArchitectureClicked}"
+                                Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.Arm64)}"
+                                IsChecked="{x:Bind IsArm64ProcessorArchitecture, Mode=OneWay}"
+                                Tag="{x:Bind winrtsystem:ProcessorArchitecture.Arm64}" />
+                        </StackPanel>
+                    </customcontrol:SettingsCard>
 
                     <!--  额外安装参数  -->
-                    <Grid
-                        Grid.Row="8"
-                        Height="60"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AdditionalInstallerArguments')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AdditionalInstallerArguments')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
-                            Grid.Column="1"
                             MinWidth="240"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             Text="{x:Bind AdditionalInstallerArguments, Mode=OneWay}"
                             TextChanged="{x:Bind OnAdditionalInstallerArgumentsTextChanged}" />
-                    </Grid>
-                </Grid>
+                    </customcontrol:SettingsCard>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
 
@@ -736,7 +431,6 @@
 
                 <CommandBar.Content>
                     <TextBlock
-                        Grid.Column="0"
                         Margin="6,0,0,0"
                         VerticalAlignment="Center"
                         Text="{x:Bind WinGetAppsOptionsTitle, Mode=OneWay}" />
@@ -774,137 +468,44 @@
                 VerticalScrollBarVisibility="Visible"
                 VerticalScrollMode="Enabled">
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <StackPanel Spacing="2">
                     <!--  忽略安装程序哈希检查失败  -->
-                    <Grid
-                        Grid.Row="0"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind AllowHashMismatch, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnAllowHashMismatchToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否跳过商店策略检查  -->
-                    <Grid
-                        Grid.Row="1"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheck')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheck')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind BypassIsStoreClientBlockedPolicyCheck, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheckOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheckOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnBypassIsStoreClientBlockedPolicyCheckToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否强制修复  -->
-                    <Grid
-                        Grid.Row="2"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceRepair')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceRepair')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind ForceInstall, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstallOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstallOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnForceInstallToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  安装包修复范围  -->
-                    <Grid
-                        Grid.Row="3"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageRepairScope')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageRepairScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageRepairScopeList}"
                             SelectedItem="{x:Bind PackageRepairScope, Mode=OneWay}"
@@ -917,32 +518,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  应用修复模式  -->
-                    <Grid
-                        Grid.Row="4"
-                        Height="60"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageRepairMode')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageRepairMode')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageRepairModeList}"
                             SelectedItem="{x:Bind PackageRepairMode, Mode=OneWay}"
@@ -955,8 +536,8 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-                </Grid>
+                    </customcontrol:SettingsCard>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
 
@@ -1020,172 +601,55 @@
                 VerticalScrollBarVisibility="Visible"
                 VerticalScrollMode="Enabled">
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <StackPanel Spacing="2">
                     <!--  忽略安装程序哈希检查失败  -->
-                    <Grid
-                        Grid.Row="0"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatch')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind AllowHashMismatch, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowHashMismatchOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnAllowHashMismatchToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否跳过商店策略检查  -->
-                    <Grid
-                        Grid.Row="1"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheck')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheck')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind BypassIsStoreClientBlockedPolicyCheck, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheckOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/BypassIsStoreClientBlockedPolicyCheckOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnBypassIsStoreClientBlockedPolicyCheckToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否允许升级到某一个未知版本  -->
-                    <Grid
-                        Grid.Row="2"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersion')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersion')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind AllowUpgradeToUnknownVersion, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersionOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowUpgradeToUnknownVersionOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnAllowUpgradeToUnknownVersionToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  是否强制安装  -->
-                    <Grid
-                        Grid.Row="3"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceUpgrade')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstall')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             IsOn="{x:Bind ForceInstall, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstallOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ForceInstallOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnForceInstallToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  安装包安装范围  -->
-                    <Grid
-                        Grid.Row="4"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallScopeList}"
                             SelectedItem="{x:Bind PackageInstallScope, Mode=OneWay}"
@@ -1198,33 +662,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  应用安装模式  -->
-                    <Grid
-                        Grid.Row="5"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallMode')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallMode')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallModeList}"
                             SelectedItem="{x:Bind PackageInstallMode, Mode=OneWay}"
@@ -1237,37 +680,12 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  应用安装路径  -->
-                    <Grid
-                        Grid.Row="6"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallPath')}" Style="{StaticResource DefaultSettingsCardStyle}">
+                        <customcontrol:SettingsCard.Description>
                             <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallPath')}" />
-
-                            <TextBlock
-                                Margin="0,0,5,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
@@ -1289,94 +707,51 @@
                                     </ToolTip>
                                 </ToolTipService.ToolTip>
                             </TextBlock>
-                        </StackPanel>
+                        </customcontrol:SettingsCard.Description>
 
                         <Button
-                            Grid.Column="1"
-                            Margin="6,0,0,0"
+                            Margin="0,0,2,0"
                             Click="{x:Bind OnChangePackageInstallPathClicked}"
                             Content="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/ChangeFolder')}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
                     <!--  允许的处理器架构  -->
-                    <Grid
-                        Grid.Row="7"
-                        Height="60"
-                        Margin="0,0,0,2"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowedArchitectures')}" Style="{StaticResource DefaultSettingsCardStyle}">
+                        <StackPanel
+                            Margin="0,0,2,0"
+                            Orientation="Horizontal"
+                            Spacing="4">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                            <ToggleButton
+                                Click="{x:Bind OnProcessorArchitectureClicked}"
+                                Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X86)}"
+                                IsChecked="{x:Bind IsX86ProcessorArchitecture, Mode=OneWay}"
+                                Tag="{x:Bind winrtsystem:ProcessorArchitecture.X86}" />
 
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AllowedArchitectures')}" />
+                            <ToggleButton
+                                Click="{x:Bind OnProcessorArchitectureClicked}"
+                                Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X64)}"
+                                IsChecked="{x:Bind IsX64ProcessorArchitecture, Mode=OneWay}"
+                                Tag="{x:Bind winrtsystem:ProcessorArchitecture.X64}" />
 
-                        <ToggleButton
-                            Grid.Column="1"
-                            Margin="6,0,4,0"
-                            Click="{x:Bind OnProcessorArchitectureClicked}"
-                            Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X86)}"
-                            IsChecked="{x:Bind IsX86ProcessorArchitecture, Mode=OneWay}"
-                            Tag="{x:Bind winrtsystem:ProcessorArchitecture.X86}" />
-
-                        <ToggleButton
-                            Grid.Column="2"
-                            Margin="0,0,4,0"
-                            Click="{x:Bind OnProcessorArchitectureClicked}"
-                            Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.X64)}"
-                            IsChecked="{x:Bind IsX64ProcessorArchitecture, Mode=OneWay}"
-                            Tag="{x:Bind winrtsystem:ProcessorArchitecture.X64}" />
-
-                        <ToggleButton
-                            Grid.Column="3"
-                            Click="{x:Bind OnProcessorArchitectureClicked}"
-                            Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.Arm64)}"
-                            IsChecked="{x:Bind IsArm64ProcessorArchitecture, Mode=OneWay}"
-                            Tag="{x:Bind winrtsystem:ProcessorArchitecture.Arm64}" />
-                    </Grid>
+                            <ToggleButton
+                                Click="{x:Bind OnProcessorArchitectureClicked}"
+                                Content="{x:Bind system:Convert.ToString(winrtsystem:ProcessorArchitecture.Arm64)}"
+                                IsChecked="{x:Bind IsArm64ProcessorArchitecture, Mode=OneWay}"
+                                Tag="{x:Bind winrtsystem:ProcessorArchitecture.Arm64}" />
+                        </StackPanel>
+                    </customcontrol:SettingsCard>
 
                     <!--  额外安装参数  -->
-                    <Grid
-                        Grid.Row="8"
-                        Height="60"
-                        Padding="16,0,22,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AdditionalInstallerArguments')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/AdditionalInstallerArguments')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
-                            Grid.Column="1"
                             MinWidth="240"
+                            Margin="0,0,2,0"
                             VerticalAlignment="Center"
                             Text="{x:Bind AdditionalInstallerArguments, Mode=OneWay}"
                             TextChanged="{x:Bind OnAdditionalInstallerArgumentsTextChanged}" />
-                    </Grid>
-                </Grid>
+                    </customcontrol:SettingsCard>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

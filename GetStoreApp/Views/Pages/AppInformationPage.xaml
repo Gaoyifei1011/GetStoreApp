@@ -60,6 +60,7 @@
                 Margin="30,0,30,2"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
+                Background="{ThemeResource ExpanderHeaderBackground}"
                 IsExpanded="True">
 
                 <Expander.Header>
@@ -233,6 +234,7 @@
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
+                Background="{ThemeResource ExpanderHeaderBackground}"
                 IsExpanded="True"
                 Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AppListEntryCollection.Count), Mode=OneWay}">
 
@@ -280,7 +282,7 @@
                         <DataTemplate x:DataType="model:AppListEntryModel">
                             <Grid
                                 Height="60"
-                                Padding="18,0,12,0"
+                                Padding="44,0,12,0"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,0,0,1"
                                 CornerRadius="0">
@@ -394,6 +396,7 @@
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
+                Background="{ThemeResource ExpanderHeaderBackground}"
                 IsExpanded="True"
                 Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(DependencyCollection.Count), Mode=OneWay}">
 
@@ -443,7 +446,7 @@
                         <DataTemplate x:DataType="model:PackageModel">
                             <Grid
                                 Height="60"
-                                Padding="18,0,12,0"
+                                Padding="44,0,12,0"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,0,0,1"
                                 CornerRadius="0">

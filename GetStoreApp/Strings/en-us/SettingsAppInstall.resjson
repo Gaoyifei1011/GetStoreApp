@@ -3,7 +3,6 @@
   "AllowUnsignedPackageDescription": "Allows unsigned installation packages to be installed",
   "AllowUnsignedPackageOffContent": "No",
   "AllowUnsignedPackageOnContent": "Yes",
-  "Configuration": "Configuration",
   "DeveloperOptions": "Developer options",
   "ForceAppShutdown": "Force app shutdown",
   "ForceAppShutdownDescription": "Forcibly terminate process associated with the package during app installing",

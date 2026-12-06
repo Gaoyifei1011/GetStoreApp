@@ -417,7 +417,7 @@
                             Margin="0,0,0,2"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            Background="{ThemeResource ExpanderHeaderBackground}"
                             IsExpanded="False">
 
                             <Expander.Header>

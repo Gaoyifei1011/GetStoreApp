@@ -3,7 +3,6 @@
   "AllowUnsignedPackageDescription": "Разрешает установку неподписанных установочных пакетов",
   "AllowUnsignedPackageOffContent": "Нет",
   "AllowUnsignedPackageOnContent": "Да",
-  "Configuration": "Конфигурация",
   "DeveloperOptions": "Параметры разработчика",
   "ForceAppShutdown": "Принудительное завершение приложения",
   "ForceAppShutdownDescription": "Принудительно завершать процесс, связанный с пакетом во время установки приложения",

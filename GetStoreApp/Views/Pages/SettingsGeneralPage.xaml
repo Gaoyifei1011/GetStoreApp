@@ -2,6 +2,7 @@
     x:Class="GetStoreApp.Views.Pages.SettingsGeneralPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:customcontrol="using:GetStoreApp.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:GetStoreApp.Models"
@@ -15,345 +16,140 @@
         VerticalScrollBarVisibility="Auto"
         VerticalScrollMode="Enabled">
 
-        <Grid Margin="30,0,30,30">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <StackPanel Margin="30,0,30,30" Spacing="2">
             <!--  应用主题设置  -->
-            <Grid
-                Grid.Row="0"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/ThemeDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/Theme')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xE790;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <HyperlinkButton
+                        VerticalAlignment="Center"
+                        Click="{x:Bind OnSystemThemeSettingsClicked}"
+                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemThemeSettings')}" />
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                    <ComboBox
+                        VerticalAlignment="Center"
+                        ItemsSource="{x:Bind ThemeList}"
+                        SelectedItem="{x:Bind Theme, Mode=OneWay}"
+                        SelectionChanged="{x:Bind OnThemeSelectionChanged}"
+                        Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
 
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/Theme')}" />
-
-                    <TextBlock
-                        x:Name="ThemeDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/ThemeDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/ThemeDescription')}" Visibility="{x:Bind ThemeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                <TextBlock Text="{x:Bind DisplayMember}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
-
-                <HyperlinkButton
-                    Grid.Column="2"
-                    Margin="0,0,6,0"
-                    VerticalAlignment="Center"
-                    Click="{x:Bind OnSystemThemeSettingsClicked}"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemThemeSettings')}" />
-
-                <ComboBox
-                    Grid.Column="3"
-                    VerticalAlignment="Center"
-                    ItemsSource="{x:Bind ThemeList}"
-                    SelectedItem="{x:Bind Theme, Mode=OneWay}"
-                    SelectionChanged="{x:Bind OnThemeSelectionChanged}"
-                    Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
-
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="model:ComboBoxItemModel">
-                            <TextBlock Text="{x:Bind DisplayMember}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  窗口背景材质设置  -->
-            <Grid
-                Grid.Row="1"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/BackdropDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/Backdrop')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE771;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xE771;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <HyperlinkButton
+                        VerticalAlignment="Center"
+                        Click="{x:Bind OnSystemBackdropSettingsClicked}"
+                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemBackdropSettings')}" />
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                    <ComboBox
+                        VerticalAlignment="Center"
+                        IsEnabled="{x:Bind AdvancedEffectsEnabled, Mode=OneWay}"
+                        ItemsSource="{x:Bind BackdropList}"
+                        SelectedItem="{x:Bind Backdrop, Mode=OneWay}"
+                        SelectionChanged="{x:Bind OnBackdropSelectionChanged}"
+                        Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
 
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/Backdrop')}" />
-
-                    <TextBlock
-                        x:Name="BackdropDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/BackdropDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/BackdropDescription')}" Visibility="{x:Bind BackdropDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                <TextBlock Text="{x:Bind DisplayMember}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
-
-                <HyperlinkButton
-                    Grid.Column="2"
-                    Margin="0,0,6,0"
-                    VerticalAlignment="Center"
-                    Click="{x:Bind OnSystemBackdropSettingsClicked}"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemBackdropSettings')}" />
-
-                <ComboBox
-                    Grid.Column="3"
-                    VerticalAlignment="Center"
-                    IsEnabled="{x:Bind AdvancedEffectsEnabled, Mode=OneWay}"
-                    ItemsSource="{x:Bind BackdropList}"
-                    SelectedItem="{x:Bind Backdrop, Mode=OneWay}"
-                    SelectionChanged="{x:Bind OnBackdropSelectionChanged}"
-                    Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
-
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="model:ComboBoxItemModel">
-                            <TextBlock Text="{x:Bind DisplayMember}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  始终显示背景色设置  -->
-            <Grid
-                Grid.Row="2"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdropDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdrop')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xE81E;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdrop')}" />
-
-                    <TextBlock
-                        x:Name="AlwaysShowBackdropDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdropDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdropDescription')}" Visibility="{x:Bind AlwaysShowBackdropDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE81E;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
-                    Grid.Column="2"
                     IsEnabled="{x:Bind AlwaysShowBackdropEnabled, Mode=OneWay}"
                     IsOn="{x:Bind AlwaysShowBackdrop, Mode=OneWay}"
                     OffContent="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdropOffContent')}"
                     OnContent="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/AlwaysShowBackdropOnContent')}"
                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                     Toggled="{x:Bind OnAlwaysShowBackdropToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  界面语言设置  -->
-            <Grid
-                Grid.Row="3"
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/LanguageDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/Language')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xF2B7;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xF2B7;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <HyperlinkButton
+                        VerticalAlignment="Center"
+                        Click="{x:Bind OnSystemLanguageSettingsClicked}"
+                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemLanguageSettings')}" />
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                    <ComboBox
+                        VerticalAlignment="Center"
+                        ItemsSource="{x:Bind LanguageCollection}"
+                        SelectedItem="{x:Bind AppLanguage, Mode=OneWay}"
+                        SelectionChanged="{x:Bind OnLanguageSelectionChanged}"
+                        Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
 
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/Language')}" />
-
-                    <TextBlock
-                        x:Name="LanguageDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/LanguageDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/LanguageDescription')}" Visibility="{x:Bind LanguageDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                <TextBlock Text="{x:Bind DisplayMember}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
-
-                <HyperlinkButton
-                    Grid.Column="2"
-                    Margin="0,0,6,0"
-                    VerticalAlignment="Center"
-                    Click="{x:Bind OnSystemLanguageSettingsClicked}"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemLanguageSettings')}" />
-
-                <ComboBox
-                    Grid.Column="3"
-                    VerticalAlignment="Center"
-                    ItemsSource="{x:Bind LanguageCollection}"
-                    SelectedItem="{x:Bind AppLanguage, Mode=OneWay}"
-                    SelectionChanged="{x:Bind OnLanguageSelectionChanged}"
-                    Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
-
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="model:ComboBoxItemModel">
-                            <TextBlock Text="{x:Bind DisplayMember}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  窗口置顶设置  -->
-            <Grid
-                Grid.Row="4"
-                Height="60"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMostDescription')}"
+                Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMost')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontSize="16"
-                    Glyph="&#xE840;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMost')}" />
-
-                    <TextBlock
-                        x:Name="TopMostDescriptionTextBlock"
-                        HorizontalAlignment="Left"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMostDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMostDescription')}" Visibility="{x:Bind TopMostDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE840;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
-                    Grid.Column="2"
                     IsOn="{x:Bind TopMost, Mode=OneWay}"
                     OffContent="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMostOffContent')}"
                     OnContent="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/TopMostOnContent')}"
                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                     Toggled="{x:Bind OnTopMostToggled}" />
-            </Grid>
-        </Grid>
+            </customcontrol:SettingsCard>
+        </StackPanel>
     </ScrollViewer>
 </Page>

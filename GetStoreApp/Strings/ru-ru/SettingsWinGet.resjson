@@ -1,7 +1,6 @@
 ﻿{
   "AppInstaller": "Мастер установки приложения",
   "BuiltInApp": "встроенное в приложение",
-  "Configuration": "Конфигурация",
   "CurrentWinGetSource": "Текущий источник WinGet: ",
   "LearnConfig": "Изучить конфигурацию",
   "Open": "Открыть",
