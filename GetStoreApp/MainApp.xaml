@@ -103,6 +103,8 @@
                         <ResourceDictionary Source="ms-appx:///Styles/ListView.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/NavigationView.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/RadioButtons.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/SettingsCard.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/SettingsExpander.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TabView.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ToggleSwitch.xaml" />
                     </XamlControlsResources.MergedDictionaries>
