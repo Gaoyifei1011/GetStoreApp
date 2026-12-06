@@ -2,7 +2,7 @@
     x:Class="GetStoreApp.Views.Dialogs.WinGetSourceEditDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:converter="using:GetStoreApp.Helpers.Converters"
+    xmlns:customcontrol="using:GetStoreApp.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:GetStoreApp.Models"
@@ -69,142 +69,43 @@
 
             <Border>
                 <StackPanel Spacing="3">
-                    <Grid
-                        Height="60"
-                        Padding="16,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceName')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceName')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
-                            Grid.Column="1"
                             Width="280"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind SourceName, Mode=OneWay}"
                             TextChanged="{x:Bind OnSourceNameTextChanged}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
-                    <Grid
-                        Height="60"
-                        Padding="16,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceUri')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceUri')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
-                            Grid.Column="1"
                             Width="280"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind SourceUri, Mode=OneWay}"
                             TextChanged="{x:Bind OnSourceUriTextChanged}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
-                    <Grid
-                        Height="60"
-                        Padding="16,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/CustomHeader')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/CustomHeader')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
-                            Grid.Column="1"
                             Width="280"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind CustomHeader, Mode=OneWay}"
                             TextChanged="{x:Bind OnCustomHeaderTextChanged}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
-                    <Grid
-                        Height="60"
-                        Padding="16,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceType')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceType')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
-                            Grid.Column="1"
                             Width="280"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind SourceType, Mode=OneWay}"
                             TextChanged="{x:Bind OnSourceTypeTextChanged}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
-                    <Grid
-                        Height="60"
-                        Padding="16,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/Explicit')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/Explicit')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
                             Grid.Column="1"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
@@ -213,28 +114,9 @@
                             OnContent="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/ExplicitOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnExplicitToggled}" />
-                    </Grid>
+                    </customcontrol:SettingsCard>
 
-                    <Grid
-                        Height="60"
-                        Padding="16,0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/CatalogTrustLevel')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/CatalogTrustLevel')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Grid.Column="1"
                             VerticalAlignment="Center"
@@ -249,7 +131,7 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
+                    </customcontrol:SettingsCard>
                 </StackPanel>
             </Border>
         </ScrollViewer>
