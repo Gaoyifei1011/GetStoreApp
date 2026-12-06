@@ -189,8 +189,6 @@
                             <TextBlock
                                 x:Name="CurrentCountryOrRegionTextBlock"
                                 HorizontalAlignment="Left"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="NoWrap">
 

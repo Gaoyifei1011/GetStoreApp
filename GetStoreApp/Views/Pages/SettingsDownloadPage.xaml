@@ -25,10 +25,7 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <customcontrol:SettingsCard.Description>
-                    <TextBlock
-                        HorizontalAlignment="Left"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
+                    <TextBlock TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
 
                         <Hyperlink Click="{x:Bind OnDownloadOpenFolderClicked}" UnderlineStyle="None">
                             <Run Text="{x:Bind DownloadFolder, Mode=OneWay}" />

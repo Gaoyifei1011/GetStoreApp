@@ -125,8 +125,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageDownloadPath')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <customcontrol:SettingsCard.Description>
                             <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="NoWrap"
                                 Visibility="{x:Bind CheckPackagePathVisibility(PackageDownloadPath), Mode=OneWay}">
@@ -340,8 +338,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallPath')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <customcontrol:SettingsCard.Description>
                             <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="NoWrap"
                                 Visibility="{x:Bind CheckPackagePathVisibility(PackageInstallPath), Mode=OneWay}">
@@ -686,8 +682,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallPath')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <customcontrol:SettingsCard.Description>
                             <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="NoWrap"
                                 Visibility="{x:Bind CheckPackagePathVisibility(PackageInstallPath), Mode=OneWay}">
