@@ -291,7 +291,7 @@
                 Margin="30,0,30,60"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Visibility="{x:Bind GetInstalledAppsHasResultVisibility(InstalledAppsResultKind, InstalledAppsCollection.Count, x:True), Mode=OneWay}">
+                Visibility="{x:Bind GetInstalledAppsHasResultVisibility(InstalledAppsResultKind, x:True), Mode=OneWay}">
 
                 <!--  正在加载中  -->
                 <StackPanel Spacing="20" Visibility="{x:Bind CheckInstalledAppsResultKindVisibility(InstalledAppsResultKind, enum:InstalledAppsResultKind.Loading), Mode=OneWay}">
@@ -313,7 +313,7 @@
                         TextWrapping="Wrap" />
                 </StackPanel>
 
-                <StackPanel Spacing="20" Visibility="{x:Bind GetInstalledAppsResultKindFailedOrEmptyVisibility(InstalledAppsResultKind, InstalledAppsCollection.Count), Mode=OneWay}">
+                <StackPanel Spacing="20" Visibility="{x:Bind CheckInstalledAppsResultKindVisibility(InstalledAppsResultKind, enum:InstalledAppsResultKind.Failed), Mode=OneWay}">
                     <Image
                         Width="120"
                         Height="120"
@@ -328,8 +328,14 @@
                         FontWeight="Medium"
                         Text="{x:Bind InstalledFailedContent, Mode=OneWay}"
                         TextAlignment="Center"
-                        TextWrapping="Wrap"
-                        Visibility="{x:Bind CheckInstalledAppsResultKindVisibility(InstalledAppsResultKind, enum:InstalledAppsResultKind.Failed), Mode=OneWay}" />
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="20" Visibility="{x:Bind CheckInstalledAppsResultKindVisibility(InstalledAppsResultKind, enum:InstalledAppsResultKind.SearchEmpty), Mode=OneWay}">
+                    <Image
+                        Width="120"
+                        Height="120"
+                        Source="ms-appx:///Assets/Image/SearchEmpty.png" />
 
                     <!--  搜索结果为空  -->
                     <TextBlock
@@ -339,9 +345,7 @@
                         FontSize="18"
                         FontWeight="Medium"
                         Text="{x:Bind rootservice:ResourceService.GetLocalized('WinGetInstalled/InstalledAppsSearchEmptyDescription')}"
-                        TextAlignment="Center"
-                        TextWrapping="Wrap"
-                        Visibility="{x:Bind CheckInstalledAppsResultKindVisibility(InstalledAppsResultKind, enum:InstalledAppsResultKind.SearchedHasResult), Mode=OneWay}" />
+                        TextAlignment="Center" />
                 </StackPanel>
             </Grid>
 
@@ -351,7 +355,7 @@
                 Padding="30,0,28,30"
                 ItemsSource="{x:Bind InstalledAppsCollection, Mode=OneWay}"
                 SelectionMode="None"
-                Visibility="{x:Bind GetInstalledAppsHasResultVisibility(InstalledAppsResultKind, InstalledAppsCollection.Count, x:False), Mode=OneWay}">
+                Visibility="{x:Bind GetInstalledAppsHasResultVisibility(InstalledAppsResultKind, x:False), Mode=OneWay}">
 
                 <ListView.ItemContainerStyle>
                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">

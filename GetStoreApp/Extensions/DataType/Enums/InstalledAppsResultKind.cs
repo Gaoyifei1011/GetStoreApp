@@ -7,7 +7,7 @@
     {
         Loading = 0,
         Failed = 1,
-        HasResult = 2,
-        SearchedHasResult = 3
+        SearchEmpty = 2,
+        HasResult = 3
     }
 }

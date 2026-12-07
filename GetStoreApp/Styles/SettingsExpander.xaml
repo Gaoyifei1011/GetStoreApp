@@ -124,6 +124,82 @@
         </Style.Setters>
     </Style>
 
+    <Style x:Key="ListViewSettingsExpanderStyle" TargetType="customcontrol:SettingsExpander">
+        <Style.Setters>
+            <Setter Property="Background" Value="{ThemeResource SettingsCardBackground}" />
+            <Setter Property="Foreground" Value="{ThemeResource SettingsCardForeground}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource SettingsCardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="{ThemeResource SettingsCardBorderThickness}" />
+            <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+            <Setter Property="MinHeight" Value="{ThemeResource SettingsCardMinHeight}" />
+            <Setter Property="MinWidth" Value="{ThemeResource SettingsCardMinWidth}" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+            <Setter Property="Padding" Value="{ThemeResource SettingsExpanderHeaderPadding}" />
+            <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
+            <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+            <Setter Property="ItemContainerStyleSelector" Value="{StaticResource SettingsExpanderItemStyleSelector}" />
+            <Setter Property="FocusVisualMargin" Value="-3" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="customcontrol:SettingsExpander">
+                        <Expander
+                            MinWidth="{TemplateBinding MinWidth}"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            win:AutomationProperties.HelpText="{TemplateBinding AutomationProperties.HelpText}"
+                            win:AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsExpanded="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                            Style="{StaticResource SettingsExpanderExpanderStyle}">
+                            <Expander.Header>
+                                <customcontrol:SettingsCard
+                                    Margin="40,0,0,0"
+                                    Padding="{StaticResource SettingsExpanderHeaderPadding}"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Content="{TemplateBinding Content}"
+                                    Description="{TemplateBinding Description}"
+                                    FontFamily="{TemplateBinding FontFamily}"
+                                    Header="{TemplateBinding Header}"
+                                    HeaderIcon="{TemplateBinding HeaderIcon}"
+                                    IsClickEnabled="False"
+                                    Style="{StaticResource DefaultSettingsCardStyle}" />
+                            </Expander.Header>
+                            <Expander.Content>
+                                <Grid CornerRadius="{Binding CornerRadius, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CornerRadiusConverter}}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <ContentPresenter Content="{TemplateBinding ItemsHeader}" />
+                                    <ItemsRepeater
+                                        x:Name="PART_ItemsRepeater"
+                                        Grid.Row="1"
+                                        ItemTemplate="{Binding ItemTemplate, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                        TabFocusNavigation="Local">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Orientation="Vertical" />
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                    <ContentPresenter Grid.Row="2" Content="{TemplateBinding ItemsFooter}" />
+                                </Grid>
+                            </Expander.Content>
+                        </Expander>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style.Setters>
+    </Style>
+
     <Style x:Key="SettingsExpanderExpanderStyle" TargetType="Expander">
         <Setter Property="Background" Value="{ThemeResource ExpanderContentBackground}" />
         <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />

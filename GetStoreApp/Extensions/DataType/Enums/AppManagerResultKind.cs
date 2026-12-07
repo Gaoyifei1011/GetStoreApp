@@ -6,7 +6,8 @@
     internal enum AppManagerResultKind
     {
         Loading = 1,
-        EmptyApps = 2,
-        HasApps = 3
+        Failed = 2,
+        SearchEmpty = 3,
+        HasApps = 4
     }
 }

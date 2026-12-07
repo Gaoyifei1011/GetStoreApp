@@ -344,8 +344,8 @@
                         TextWrapping="Wrap" />
                 </StackPanel>
 
-                <!--  加载失败（包含搜索结果为空）  -->
-                <StackPanel Spacing="20" Visibility="{x:Bind CheckAppManagerResultKindVisibility(AppManagerResultKind, enum:AppManagerResultKind.EmptyApps), Mode=OneWay}">
+                <!--  加载失败  -->
+                <StackPanel Spacing="20" Visibility="{x:Bind CheckAppManagerResultKindVisibility(AppManagerResultKind, enum:AppManagerResultKind.Failed), Mode=OneWay}">
                     <Image
                         Width="120"
                         Height="120"
@@ -357,7 +357,25 @@
                         VerticalAlignment="Center"
                         FontSize="18"
                         FontWeight="Medium"
-                        Text="{x:Bind AppManagerFailedContent, Mode=OneWay}"
+                        Text="{x:Bind rootservice:ResourceService.GetLocalized('AppList/PackageEmptyDescription')}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!--  搜索结果为空  -->
+                <StackPanel Spacing="20" Visibility="{x:Bind CheckAppManagerResultKindVisibility(AppManagerResultKind, enum:AppManagerResultKind.SearchEmpty), Mode=OneWay}">
+                    <Image
+                        Width="120"
+                        Height="120"
+                        Source="ms-appx:///Assets/Image/SearchEmpty.png" />
+
+                    <TextBlock
+                        MaxWidth="800"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Medium"
+                        Text="{x:Bind rootservice:ResourceService.GetLocalized('AppList/PackageEmptyWithConditionDescription'), Mode=OneWay}"
                         TextAlignment="Center"
                         TextWrapping="Wrap" />
                 </StackPanel>

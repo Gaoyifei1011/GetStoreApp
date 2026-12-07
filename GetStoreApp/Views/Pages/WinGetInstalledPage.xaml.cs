@@ -229,7 +229,7 @@ namespace GetStoreApp.Views.Pages
                 if (!string.IsNullOrEmpty(uninstallArguments))
                 {
                     bool copyResult = CopyPasteHelper.CopyTextToClipBoard(uninstallArguments);
-                    await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard,copyResult));
+                    await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
                 }
             }
         }
@@ -301,13 +301,10 @@ namespace GetStoreApp.Views.Pages
         [DynamicWindowsRuntimeCast(typeof(RadioMenuFlyoutItem))]
         private void OnSortWayClicked(object sender, RoutedEventArgs args)
         {
-            if (sender is RadioMenuFlyoutItem radioMenuFlyoutItem && radioMenuFlyoutItem.Tag is bool increase && (InstalledAppsResultKind is InstalledAppsResultKind.HasResult || InstalledAppsResultKind is InstalledAppsResultKind.SearchedHasResult))
+            if (sender is RadioMenuFlyoutItem radioMenuFlyoutItem && radioMenuFlyoutItem.Tag is bool increase && (InstalledAppsResultKind is InstalledAppsResultKind.HasResult || InstalledAppsResultKind is InstalledAppsResultKind.SearchEmpty))
             {
                 IsIncrease = increase;
-                if (InstalledAppsResultKind is InstalledAppsResultKind.HasResult || InstalledAppsResultKind is InstalledAppsResultKind.SearchedHasResult)
-                {
-                    InitializeMatchedInstalledApps(SelectedAppSortRuleKind, IsIncrease, SearchText);
-                }
+                InitializeMatchedInstalledApps(SelectedAppSortRuleKind, IsIncrease, SearchText);
             }
         }
 
@@ -317,13 +314,10 @@ namespace GetStoreApp.Views.Pages
         [DynamicWindowsRuntimeCast(typeof(RadioMenuFlyoutItem))]
         private void OnSortRuleClicked(object sender, RoutedEventArgs args)
         {
-            if (sender is RadioMenuFlyoutItem radioMenuFlyoutItem && radioMenuFlyoutItem.Tag is AppSortRuleKind appSortRuleKind && (InstalledAppsResultKind is InstalledAppsResultKind.HasResult || InstalledAppsResultKind is InstalledAppsResultKind.SearchedHasResult))
+            if (sender is RadioMenuFlyoutItem radioMenuFlyoutItem && radioMenuFlyoutItem.Tag is AppSortRuleKind appSortRuleKind && (InstalledAppsResultKind is InstalledAppsResultKind.HasResult || InstalledAppsResultKind is InstalledAppsResultKind.SearchEmpty))
             {
                 SelectedAppSortRuleKind = appSortRuleKind;
-                if (InstalledAppsResultKind is InstalledAppsResultKind.HasResult || InstalledAppsResultKind is InstalledAppsResultKind.SearchedHasResult)
-                {
-                    InitializeMatchedInstalledApps(SelectedAppSortRuleKind, IsIncrease, SearchText);
-                }
+                InitializeMatchedInstalledApps(SelectedAppSortRuleKind, IsIncrease, SearchText);
             }
         }
 
@@ -452,13 +446,18 @@ namespace GetStoreApp.Views.Pages
                         {
                             InstalledAppsResultKind = InstalledAppsResultKind.Failed;
                             InstalledFailedContent = InstalledAppsEmptyDescriptionString;
-                            UpdateAnimatedVisualState(false);
+                        }
+                        else if (InstalledAppsCollection.Count is 0)
+                        {
+                            InstalledAppsResultKind = InstalledAppsResultKind.SearchEmpty;
+                            InstalledFailedContent = string.Empty;
                         }
                         else
                         {
-                            InstalledAppsResultKind = string.IsNullOrEmpty(SearchText) ? InstalledAppsResultKind.HasResult : InstalledAppsResultKind.SearchedHasResult;
-                            UpdateAnimatedVisualState(false);
+                            InstalledAppsResultKind = InstalledAppsResultKind.HasResult;
+                            InstalledFailedContent = string.Empty;
                         }
+                        UpdateAnimatedVisualState(false);
                     }
                     else
                     {
@@ -703,7 +702,16 @@ namespace GetStoreApp.Views.Pages
                                     InstalledAppsLock.Exit();
                                 }
 
-                                InstalledAppsResultKind = string.IsNullOrEmpty(SearchText) ? InstalledAppsResultKind.HasResult : InstalledAppsResultKind.SearchedHasResult;
+                                if (InstalledAppsCollection.Count is 0)
+                                {
+                                    InstalledAppsResultKind = InstalledAppsResultKind.SearchEmpty;
+                                    InstalledFailedContent = string.Empty;
+                                }
+                                else
+                                {
+                                    InstalledAppsResultKind = InstalledAppsResultKind.HasResult;
+                                    InstalledFailedContent = string.Empty;
+                                }
                                 UpdateAnimatedVisualState(false);
                             }
                         }
@@ -791,7 +799,21 @@ namespace GetStoreApp.Views.Pages
             {
                 InstalledAppsLock.Exit();
             }
-            InstalledAppsResultKind = string.IsNullOrEmpty(searchText) ? InstalledAppsResultKind.HasResult : InstalledAppsResultKind.SearchedHasResult;
+            if (InstalledAppsList.Count is 0)
+            {
+                InstalledAppsResultKind = InstalledAppsResultKind.Failed;
+                InstalledFailedContent = InstalledAppsEmptyDescriptionString;
+            }
+            else if (InstalledAppsCollection.Count is 0)
+            {
+                InstalledAppsResultKind = InstalledAppsResultKind.SearchEmpty;
+                InstalledFailedContent = string.Empty;
+            }
+            else
+            {
+                InstalledAppsResultKind = InstalledAppsResultKind.HasResult;
+                InstalledFailedContent = string.Empty;
+            }
             UpdateAnimatedVisualState(false);
         }
 
@@ -916,38 +938,9 @@ namespace GetStoreApp.Views.Pages
         /// <summary>
         /// 获取已安装应用是否加载完成
         /// </summary>
-        private Visibility GetInstalledAppsHasResultVisibility(InstalledAppsResultKind installedAppsResultKind, int count, bool isReverse)
+        private Visibility GetInstalledAppsHasResultVisibility(InstalledAppsResultKind installedAppsResultKind, bool isReverse)
         {
-            if (isReverse)
-            {
-                if (installedAppsResultKind is InstalledAppsResultKind.HasResult)
-                {
-                    return Visibility.Collapsed;
-                }
-                else if (installedAppsResultKind is InstalledAppsResultKind.SearchedHasResult)
-                {
-                    return count > 0 ? Visibility.Collapsed : Visibility.Visible;
-                }
-                else
-                {
-                    return Visibility.Visible;
-                }
-            }
-            else
-            {
-                if (installedAppsResultKind is InstalledAppsResultKind.HasResult)
-                {
-                    return Visibility.Visible;
-                }
-                else if (installedAppsResultKind is InstalledAppsResultKind.SearchedHasResult)
-                {
-                    return count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                }
-                else
-                {
-                    return Visibility.Collapsed;
-                }
-            }
+            return isReverse ? installedAppsResultKind is InstalledAppsResultKind.HasResult ? Visibility.Collapsed : Visibility.Visible : installedAppsResultKind is InstalledAppsResultKind.HasResult ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>
@@ -956,14 +949,6 @@ namespace GetStoreApp.Views.Pages
         private Visibility CheckInstalledAppsResultKindVisibility(InstalledAppsResultKind installedAppsResultKind, InstalledAppsResultKind comparedInstalledAppsResultKind)
         {
             return Equals(installedAppsResultKind, comparedInstalledAppsResultKind) ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        /// <summary>
-        /// 检查已安装应用是否失败或搜索结果为空
-        /// </summary>
-        private Visibility GetInstalledAppsResultKindFailedOrEmptyVisibility(InstalledAppsResultKind installedAppsResultKind, int count)
-        {
-            return installedAppsResultKind is InstalledAppsResultKind.Failed || (installedAppsResultKind is InstalledAppsResultKind.SearchedHasResult && count is 0) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>

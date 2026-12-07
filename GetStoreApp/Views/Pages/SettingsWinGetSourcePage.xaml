@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:animation="using:GetStoreApp.Views.Animations"
     xmlns:converter="using:GetStoreApp.Helpers.Converters"
+    xmlns:customcontrol="using:GetStoreApp.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enum="using:GetStoreApp.Extensions.DataType.Enums"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -413,320 +414,129 @@
 
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="model:WinGetSourceModel">
-                        <Expander
+                        <customcontrol:SettingsExpander
                             Margin="0,0,0,2"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
-                            Background="{ThemeResource ExpanderHeaderBackground}"
-                            IsExpanded="False">
+                            Header="{x:Bind Name}"
+                            IsExpanded="False"
+                            Style="{StaticResource ListViewSettingsExpanderStyle}">
 
-                            <Expander.Header>
-                                <Grid
-                                    Height="60"
-                                    Margin="28,0,0,0"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Center">
-
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel
-                                        Grid.Column="0"
-                                        VerticalAlignment="Center"
-                                        Orientation="Vertical">
-
-                                        <TextBlock
-                                            HorizontalAlignment="Left"
-                                            IsTextSelectionEnabled="True"
-                                            Style="{StaticResource BodyTextBlockStyle}"
-                                            Text="{x:Bind Name}"
-                                            TextTrimming="CharacterEllipsis"
-                                            TextWrapping="NoWrap" />
-
-                                        <TextBlock
-                                            HorizontalAlignment="Left"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            IsTextSelectionEnabled="True"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind Arguments}"
-                                            TextTrimming="CharacterEllipsis"
-                                            TextWrapping="NoWrap" />
-
-                                        <ToolTipService.ToolTip>
-                                            <ToolTip>
-                                                <StackPanel>
-                                                    <TextBlock>
-                                                        <Run Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Name')}" />
-                                                        <Run Text="{x:Bind Name}" />
-                                                    </TextBlock>
-
-                                                    <TextBlock>
-                                                        <Run Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Arguments')}" />
-                                                        <Run Text="{x:Bind Arguments}" />
-                                                    </TextBlock>
-                                                </StackPanel>
-                                            </ToolTip>
-                                        </ToolTipService.ToolTip>
-                                    </StackPanel>
-
-                                    <ProgressRing
-                                        Grid.Column="1"
-                                        IsActive="{x:Bind IsOperating, Mode=OneWay}"
-                                        Visibility="{x:Bind IsOperating, Mode=OneWay}" />
-
-                                    <SplitButton
-                                        Grid.Column="2"
-                                        Margin="15,0,0,0"
-                                        Command="{StaticResource EditCommand}"
-                                        CommandParameter="{x:Bind}"
-                                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Edit')}"
-                                        IsEnabled="{x:Bind IsOperating.Equals(x:False), Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/EditToolTip')}"
-                                        Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsInternal)}">
-
-                                        <SplitButton.Flyout>
-                                            <MenuFlyout Placement="Bottom">
-                                                <MenuFlyoutItem
-                                                    Command="{StaticResource RemoveDataSourceCommand}"
-                                                    CommandParameter="{x:Bind}"
-                                                    IsEnabled="{x:Bind IsOperating.Equals(x:False), Mode=OneWay}"
-                                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/RemoveDataSource')}">
-
-                                                    <MenuFlyoutItem.Icon>
-                                                        <FontIcon Glyph="&#xE74D;" />
-                                                    </MenuFlyoutItem.Icon>
-                                                </MenuFlyoutItem>
-
-                                                <MenuFlyoutItem
-                                                    Command="{StaticResource RemoveDataSourcePreserveDataCommand}"
-                                                    CommandParameter="{x:Bind}"
-                                                    IsEnabled="{x:Bind IsOperating.Equals(x:False), Mode=OneWay}"
-                                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/RemoveDataSourcePreserveData')}">
-
-                                                    <MenuFlyoutItem.Icon>
-                                                        <FontIcon Glyph="&#xE74D;" />
-                                                    </MenuFlyoutItem.Icon>
-                                                </MenuFlyoutItem>
-                                            </MenuFlyout>
-                                        </SplitButton.Flyout>
-                                    </SplitButton>
-                                </Grid>
-                            </Expander.Header>
-
-                            <Grid
-                                Margin="28,0,0,0"
-                                ColumnSpacing="15"
-                                RowSpacing="3">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
+                            <customcontrol:SettingsExpander.Description>
                                 <TextBlock
-                                    Grid.Row="0"
-                                    Grid.Column="0"
                                     HorizontalAlignment="Left"
-                                    FontSize="14"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/SourceId')}" />
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind Arguments}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap">
 
-                                <TextBlock
-                                    Grid.Row="0"
+                                    <ToolTipService.ToolTip>
+                                        <ToolTip>
+                                            <StackPanel>
+                                                <TextBlock>
+                                                    <Run Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Name')}" />
+                                                    <Run Text="{x:Bind Name}" />
+                                                </TextBlock>
+
+                                                <TextBlock>
+                                                    <Run Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Arguments')}" />
+                                                    <Run Text="{x:Bind Arguments}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </ToolTip>
+                                    </ToolTipService.ToolTip>
+                                </TextBlock>
+                            </customcontrol:SettingsExpander.Description>
+
+                            <StackPanel Margin="0,0,10,0" Orientation="Horizontal">
+                                <ProgressRing
                                     Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind SourceId}"
-                                    TextWrapping="Wrap" />
+                                    IsActive="{x:Bind IsOperating, Mode=OneWay}"
+                                    Visibility="{x:Bind IsOperating, Mode=OneWay}" />
 
-                                <TextBlock
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Explicit')}" />
+                                <SplitButton
+                                    Grid.Column="2"
+                                    Margin="15,0,0,0"
+                                    Command="{StaticResource EditCommand}"
+                                    CommandParameter="{x:Bind}"
+                                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Edit')}"
+                                    IsEnabled="{x:Bind IsOperating.Equals(x:False), Mode=OneWay}"
+                                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/EditToolTip')}"
+                                    Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsInternal)}">
 
-                                <TextBlock
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind Explicit}"
-                                    TextWrapping="Wrap" />
+                                    <SplitButton.Flyout>
+                                        <MenuFlyout Placement="Bottom">
+                                            <MenuFlyoutItem
+                                                Command="{StaticResource RemoveDataSourceCommand}"
+                                                CommandParameter="{x:Bind}"
+                                                IsEnabled="{x:Bind IsOperating.Equals(x:False), Mode=OneWay}"
+                                                Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/RemoveDataSource')}">
 
-                                <TextBlock
-                                    Grid.Row="2"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/TrustLevel')}" />
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE74D;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                <TextBlock
-                                    Grid.Row="2"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind TrustLevel}"
-                                    TextWrapping="Wrap" />
+                                            <MenuFlyoutItem
+                                                Command="{StaticResource RemoveDataSourcePreserveDataCommand}"
+                                                CommandParameter="{x:Bind}"
+                                                IsEnabled="{x:Bind IsOperating.Equals(x:False), Mode=OneWay}"
+                                                Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/RemoveDataSourcePreserveData')}">
 
-                                <TextBlock
-                                    Grid.Row="3"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/LastUpdateTime')}" />
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE74D;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </SplitButton.Flyout>
+                                </SplitButton>
+                            </StackPanel>
 
-                                <TextBlock
-                                    Grid.Row="3"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind LastUpdateTime}"
-                                    TextWrapping="Wrap" />
+                            <customcontrol:SettingsExpander.Items>
+                                <customcontrol:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                                    <ListView
+                                        Margin="-2,0,0,0"
+                                        ItemsSource="{x:Bind WinGetSourceInfoCollection}"
+                                        SelectionMode="None"
+                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(WinGetSourceInfoCollection.Count), Mode=OneWay}">
 
-                                <TextBlock
-                                    Grid.Row="4"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Origin')}" />
+                                        <ListView.ItemContainerStyle>
+                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="Margin" Value="0" />
+                                                <Setter Property="MinHeight" Value="0" />
+                                                <Setter Property="Padding" Value="0" />
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
 
-                                <TextBlock
-                                    Grid.Row="4"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind Origin}"
-                                    TextWrapping="Wrap" />
+                                        <ListView.ItemContainerTransitions>
+                                            <TransitionCollection />
+                                        </ListView.ItemContainerTransitions>
 
-                                <TextBlock
-                                    Grid.Row="5"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/Type')}" />
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate x:DataType="model:WinGetSourceInfoModel">
+                                                <Grid Margin="0,0,0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
 
-                                <TextBlock
-                                    Grid.Row="5"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind Type}"
-                                    TextWrapping="Wrap" />
+                                                    <TextBlock Grid.Column="0" Text="{x:Bind ClassName}" />
 
-                                <TextBlock
-                                    Grid.Row="6"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/AcceptSourceAgreements')}" />
-
-                                <TextBlock
-                                    Grid.Row="6"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AcceptSourceAgreements}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="7"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/AdditionalPackageCatalogArguments')}" />
-
-                                <TextBlock
-                                    Grid.Row="7"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AdditionalPackageCatalogArguments}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="8"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/AuthenticationType')}" />
-
-                                <TextBlock
-                                    Grid.Row="8"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AuthenticationType}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="9"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/AuthenticationAccount')}" />
-
-                                <TextBlock
-                                    Grid.Row="9"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AuthenticationAccount}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="10"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsWinGetSource/PackageCatalogBackgroundUpdateInterval')}" />
-
-                                <TextBlock
-                                    Grid.Row="10"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind PackageCatalogBackgroundUpdateInterval}"
-                                    TextWrapping="Wrap" />
-                            </Grid>
-                        </Expander>
+                                                    <TextBlock
+                                                        Grid.Column="1"
+                                                        IsTextSelectionEnabled="True"
+                                                        Text="{x:Bind Content}"
+                                                        TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </customcontrol:SettingsCard>
+                            </customcontrol:SettingsExpander.Items>
+                        </customcontrol:SettingsExpander>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>

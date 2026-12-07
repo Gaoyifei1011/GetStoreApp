@@ -43,8 +43,6 @@ namespace GetStoreApp.Views.Pages
         private readonly string NoString = ResourceService.GetLocalized("AppList/No");
         private readonly string OpenSettingsString = ResourceService.GetLocalized("AppList/OpenSettings");
         private readonly string PackageCountInfoString = ResourceService.GetLocalized("AppList/PackageCountInfo");
-        private readonly string PackageEmptyDescriptionString = ResourceService.GetLocalized("AppList/PackageEmptyDescription");
-        private readonly string PackageEmptyWithConditionDescriptionString = ResourceService.GetLocalized("AppList/PackageEmptyWithConditionDescription");
         private readonly string MoveFailed1String = ResourceService.GetLocalized("AppList/MoveFailed1");
         private readonly string MoveFailed2String = ResourceService.GetLocalized("AppList/MoveFailed2");
         private readonly string MoveFailed3String = ResourceService.GetLocalized("AppList/MoveFailed3");
@@ -216,20 +214,6 @@ namespace GetStoreApp.Views.Pages
                 {
                     field = value;
                     PropertyChanged?.Invoke(this, new(nameof(IsNoneSignatureSelected)));
-                }
-            }
-        }
-
-        private string AppManagerFailedContent
-        {
-            get;
-
-            set
-            {
-                if (!string.Equals(field, value))
-                {
-                    field = value;
-                    PropertyChanged?.Invoke(this, new(nameof(AppManagerFailedContent)));
                 }
             }
         }
@@ -416,20 +400,18 @@ namespace GetStoreApp.Views.Pages
                     {
                         AppManagerList.Remove(package);
                         AppManagerCollection.Remove(package);
-
-                        AppManagerResultKind = AppManagerCollection.Count is 0 ? AppManagerResultKind.EmptyApps : AppManagerResultKind.HasApps;
                         UpdateAnimatedVisualState(false);
                         if (AppManagerList.Count is 0)
                         {
-                            AppManagerFailedContent = PackageEmptyDescriptionString;
+                            AppManagerResultKind = AppManagerResultKind.Failed;
                         }
                         else if (AppManagerCollection.Count is 0)
                         {
-                            AppManagerFailedContent = PackageEmptyWithConditionDescriptionString;
+                            AppManagerResultKind = AppManagerResultKind.SearchEmpty;
                         }
                         else
                         {
-                            AppManagerFailedContent = string.Empty;
+                            AppManagerResultKind = AppManagerResultKind.HasApps;
                         }
                     }
                 }
@@ -1661,28 +1643,21 @@ namespace GetStoreApp.Views.Pages
                 {
                     AppManagerCollection.Add(packageItem);
                 }
+            }
 
-                AppManagerResultKind = AppManagerCollection.Count is 0 ? AppManagerResultKind.EmptyApps : AppManagerResultKind.HasApps;
-                UpdateAnimatedVisualState(false);
-                if (AppManagerList.Count is 0)
-                {
-                    AppManagerFailedContent = PackageEmptyDescriptionString;
-                }
-                else if (AppManagerCollection.Count is 0)
-                {
-                    AppManagerFailedContent = PackageEmptyWithConditionDescriptionString;
-                }
-                else
-                {
-                    AppManagerFailedContent = string.Empty;
-                }
+            if (AppManagerList.Count is 0)
+            {
+                AppManagerResultKind = AppManagerResultKind.Failed;
+            }
+            else if (AppManagerCollection.Count is 0)
+            {
+                AppManagerResultKind = AppManagerResultKind.SearchEmpty;
             }
             else
             {
-                AppManagerResultKind = AppManagerResultKind.EmptyApps;
-                AppManagerFailedContent = PackageEmptyDescriptionString;
-                UpdateAnimatedVisualState(false);
+                AppManagerResultKind = AppManagerResultKind.HasApps;
             }
+            UpdateAnimatedVisualState(false);
         }
 
         /// <summary>

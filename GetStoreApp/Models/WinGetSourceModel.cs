@@ -1,5 +1,5 @@
 ﻿using GetStoreApp.Extensions.DataType.Classes;
-using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace GetStoreApp.Models
@@ -39,59 +39,9 @@ namespace GetStoreApp.Models
         public string Arguments { get; set; }
 
         /// <summary>
-        /// 数据源是否是显性
+        /// WinGet 数据源信息数据集合
         /// </summary>
-        public string Explicit { get; set; }
-
-        /// <summary>
-        /// 数据源信任等级
-        /// </summary>
-        public string TrustLevel { get; set; }
-
-        /// <summary>
-        /// 数据源 ID
-        /// </summary>
-        public string SourceId { get; set; }
-
-        /// <summary>
-        /// 数据源最后一次更新时间
-        /// </summary>
-        public string LastUpdateTime { get; set; }
-
-        /// <summary>
-        /// 数据源源类型
-        /// </summary>
-        public string Origin { get; set; }
-
-        /// <summary>
-        /// 数据源类型
-        /// </summary>
-        public string Type { get; set; }
-
-        /// <summary>
-        /// 数据源是否可接受参数
-        /// </summary>
-        public string AcceptSourceAgreements { get; set; }
-
-        /// <summary>
-        /// 数据源额外参数
-        /// </summary>
-        public string AdditionalPackageCatalogArguments { get; set; }
-
-        /// <summary>
-        /// 数据源验证类型
-        /// </summary>
-        public string AuthenticationType { get; set; }
-
-        /// <summary>
-        /// 数据源验证账户
-        /// </summary>
-        public string AuthenticationAccount { get; set; }
-
-        /// <summary>
-        /// 数据源后台更新间隔
-        /// </summary>
-        public string PackageCatalogBackgroundUpdateInterval { get; set; }
+        public ObservableCollection<WinGetSourceInfoModel> WinGetSourceInfoCollection { get; } = [];
 
         /// <summary>
         /// 是否是内置源

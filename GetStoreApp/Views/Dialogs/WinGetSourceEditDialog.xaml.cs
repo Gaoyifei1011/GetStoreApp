@@ -354,7 +354,7 @@ namespace GetStoreApp.Views.Dialogs
                 SourceName = winGetSource.Name;
                 SourceUri = winGetSource.Arguments;
                 CustomHeader = string.Empty;
-                SourceType = winGetSource.Type;
+                SourceType = winGetSource.PackageCatalogInformation.Type;
                 Explicit = winGetSource.PackageCatalogInformation.Explicit;
                 SelectedCatalogTrustLevel = CatalogTrustLevelList.Find(item => Equals(item.SelectedValue, winGetSource.PackageCatalogInformation.TrustLevel));
             }

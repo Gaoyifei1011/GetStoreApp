@@ -6,7 +6,6 @@ using GetStoreApp.Models;
 using GetStoreApp.Services.Root;
 using GetStoreApp.Services.Settings;
 using GetStoreApp.Views.Dialogs;
-using GetStoreApp.Views.NotificationTips;
 using GetStoreApp.Views.Windows;
 using Microsoft.Management.Deployment;
 using Microsoft.UI.Xaml;
@@ -32,16 +31,27 @@ namespace GetStoreApp.Views.Pages
     {
         #region 第一部分：常量、资源与状态字段
 
+        private readonly string AcceptSourceAgreementsString = ResourceService.GetLocalized("SettingsWinGetSource/AcceptSourceAgreements");
+        private readonly string AdditionalPackageCatalogArgumentsString = ResourceService.GetLocalized("SettingsWinGetSource/AdditionalPackageCatalogArguments");
+        private readonly string AuthenticationAccountString = ResourceService.GetLocalized("SettingsWinGetSource/AuthenticationAccount");
+        private readonly string AuthenticationTypeString = ResourceService.GetLocalized("SettingsWinGetSource/AuthenticationType");
         private readonly string CustomDataSourceString = ResourceService.GetLocalized("SettingsWinGetSource/CustomDataSource");
         private readonly string DistrustedString = ResourceService.GetLocalized("SettingsWinGetSource/Distrusted");
+        private readonly string ExplicitString = ResourceService.GetLocalized("SettingsWinGetSource/Explicit");
         private readonly string InternalDataSourceString = ResourceService.GetLocalized("SettingsWinGetSource/InternalDataSource");
+        private readonly string LastUpdateTimeString = ResourceService.GetLocalized("SettingsWinGetSource/LastUpdateTime");
         private readonly string MicrosoftEntraIdString = ResourceService.GetLocalized("SettingsWinGetSource/MicrosoftEntraId");
         private readonly string MicrosoftEntraIdForAzureBlobStorageString = ResourceService.GetLocalized("SettingsWinGetSource/MicrosoftEntraIdForAzureBlobStorage");
         private readonly string NoString = ResourceService.GetLocalized("SettingsWinGetSource/No");
         private readonly string NoneString = ResourceService.GetLocalized("SettingsWinGetSource/None");
         private readonly string NotAvailableString = ResourceService.GetLocalized("SettingsWinGetSource/NotAvailable");
+        private readonly string PackageCatalogBackgroundUpdateIntervalString = ResourceService.GetLocalized("SettingsWinGetSource/PackageCatalogBackgroundUpdateInterval");
         private readonly string PredefinedString = ResourceService.GetLocalized("SettingsWinGetSource/Predefined");
+        private readonly string OriginString = ResourceService.GetLocalized("SettingsWinGetSource/Origin");
+        private readonly string SourceIdString = ResourceService.GetLocalized("SettingsWinGetSource/SourceId");
         private readonly string TrustedString = ResourceService.GetLocalized("SettingsWinGetSource/Trusted");
+        private readonly string TrustLevelString = ResourceService.GetLocalized("SettingsWinGetSource/TrustLevel");
+        private readonly string TypeString = ResourceService.GetLocalized("SettingsWinGetSource/Type");
         private readonly string UnknownString = ResourceService.GetLocalized("Unknown");
         private readonly string UserString = ResourceService.GetLocalized("SettingsWinGetSource/User");
         private readonly string WinGetDataSourceCountInfoString = ResourceService.GetLocalized("SettingsWinGetSource/WinGetDataSourceCountInfo");
@@ -400,33 +410,55 @@ namespace GetStoreApp.Views.Pages
                         PackageCatalogBackgroundUpdateInterval = packageCatalogReference.PackageCatalogBackgroundUpdateInterval,
                     };
 
+                    List<WinGetSourceInfoModel> winGetSourceInfoList = [];
+                    if (!string.IsNullOrEmpty(packageCatalogInformation.Id))
+                    {
+                        winGetSourceInfoList.Add(new() { ClassName = SourceIdString, Content = packageCatalogInformation.Id });
+                    }
+                    winGetSourceInfoList.Add(new() { ClassName = ExplicitString, Content = packageCatalogInformation.Explicit ? YesString : NoString });
+                    winGetSourceInfoList.Add(new() { ClassName = TrustLevelString, Content = packageCatalogInformation.TrustLevel is PackageCatalogTrustLevel.Trusted ? TrustedString : DistrustedString });
+                    winGetSourceInfoList.Add(new() { ClassName = LastUpdateTimeString, Content = packageCatalogInformation.LastUpdateTime.ToString("yyyy/MM/dd HH:mm") });
+                    winGetSourceInfoList.Add(new() { ClassName = OriginString, Content = packageCatalogInformation.Origin is PackageCatalogOrigin.Predefined ? PredefinedString : UserString });
+                    if (!string.IsNullOrEmpty(packageCatalogInformation.Type))
+                    {
+                        winGetSourceInfoList.Add(new() { ClassName = TypeString, Content = packageCatalogInformation.Type });
+                    }
+                    winGetSourceInfoList.Add(new() { ClassName = AcceptSourceAgreementsString, Content = packageCatalogInformation.AcceptSourceAgreements ? YesString : NoString });
+                    if (!string.IsNullOrEmpty(packageCatalogInformation.AdditionalPackageCatalogArguments))
+                    {
+                        winGetSourceInfoList.Add(new() { ClassName = AdditionalPackageCatalogArgumentsString, Content = packageCatalogInformation.AdditionalPackageCatalogArguments });
+                    }
+                    string authenticationType = packageCatalogInformation.AuthenticationType switch
+                    {
+                        AuthenticationType.None => NoneString,
+                        AuthenticationType.Unknown => UnknownString,
+                        AuthenticationType.MicrosoftEntraId => MicrosoftEntraIdString,
+                        AuthenticationType.MicrosoftEntraIdForAzureBlobStorage => MicrosoftEntraIdForAzureBlobStorageString,
+                        _ => string.Empty
+                    };
+                    if (!string.IsNullOrEmpty(authenticationType))
+                    {
+                        winGetSourceInfoList.Add(new() { ClassName = AuthenticationTypeString, Content = authenticationType });
+                    }
+                    if (!string.IsNullOrEmpty(packageCatalogInformation.AuthenticationAccount))
+                    {
+                        winGetSourceInfoList.Add(new() { ClassName = AuthenticationAccountString, Content = packageCatalogInformation.AuthenticationAccount });
+                    }
+                    winGetSourceInfoList.Add(new() { ClassName = PackageCatalogBackgroundUpdateIntervalString, Content = Convert.ToString(packageCatalogInformation.PackageCatalogBackgroundUpdateInterval) });
+
                     WinGetSourceModel winGetSource = new()
                     {
                         IsOperating = false,
                         PackageCatalogInformation = packageCatalogInformation,
                         Name = packageCatalogInformation.Name,
                         Arguments = string.IsNullOrEmpty(packageCatalogInformation.Arguments) ? NoneString : packageCatalogReference.Info.Argument,
-                        Explicit = packageCatalogInformation.Explicit ? YesString : NoString,
-                        TrustLevel = packageCatalogInformation.TrustLevel is PackageCatalogTrustLevel.Trusted ? TrustedString : DistrustedString,
-                        SourceId = packageCatalogInformation.Id,
-                        LastUpdateTime = packageCatalogInformation.LastUpdateTime.ToString("yyyy/MM/dd HH:mm"),
-                        Origin = packageCatalogInformation.Origin is PackageCatalogOrigin.Predefined ? PredefinedString : UserString,
-                        Type = packageCatalogInformation.Type,
-                        AcceptSourceAgreements = packageCatalogInformation.AcceptSourceAgreements ? YesString : NoString,
-                        AuthenticationType = packageCatalogInformation.AuthenticationType switch
-                        {
-                            AuthenticationType.None => NoneString,
-                            AuthenticationType.Unknown => UnknownString,
-                            AuthenticationType.MicrosoftEntraId => MicrosoftEntraIdString,
-                            AuthenticationType.MicrosoftEntraIdForAzureBlobStorage => MicrosoftEntraIdForAzureBlobStorageString,
-                            _ => NotAvailableString
-                        },
-                        AdditionalPackageCatalogArguments = string.IsNullOrEmpty(packageCatalogInformation.AdditionalPackageCatalogArguments) ? NoneString : packageCatalogInformation.AdditionalPackageCatalogArguments,
-                        AuthenticationAccount = string.IsNullOrEmpty(packageCatalogInformation.AuthenticationAccount) ? NoneString : packageCatalogInformation.AuthenticationAccount,
-                        PackageCatalogBackgroundUpdateInterval = Convert.ToString(packageCatalogInformation.PackageCatalogBackgroundUpdateInterval),
-                        IsInternal = true,
+                        IsInternal = true
                     };
 
+                    foreach (WinGetSourceInfoModel winGetSourceInfoItem in winGetSourceInfoList)
+                    {
+                        winGetSource.WinGetSourceInfoCollection.Add(winGetSourceInfoItem);
+                    }
                     winGetSourceInternalList.Add(winGetSource);
                 }
 
@@ -467,33 +499,55 @@ namespace GetStoreApp.Views.Pages
                             PackageCatalogBackgroundUpdateInterval = packageCatalogReference.PackageCatalogBackgroundUpdateInterval,
                         };
 
+                        List<WinGetSourceInfoModel> winGetSourceInfoList = [];
+                        if (!string.IsNullOrEmpty(packageCatalogInformation.Id))
+                        {
+                            winGetSourceInfoList.Add(new() { ClassName = SourceIdString, Content = packageCatalogInformation.Id });
+                        }
+                        winGetSourceInfoList.Add(new() { ClassName = ExplicitString, Content = packageCatalogInformation.Explicit ? YesString : NoString });
+                        winGetSourceInfoList.Add(new() { ClassName = TrustLevelString, Content = packageCatalogInformation.TrustLevel is PackageCatalogTrustLevel.Trusted ? TrustedString : DistrustedString });
+                        winGetSourceInfoList.Add(new() { ClassName = LastUpdateTimeString, Content = packageCatalogInformation.LastUpdateTime.ToString("yyyy/MM/dd HH:mm") });
+                        winGetSourceInfoList.Add(new() { ClassName = OriginString, Content = packageCatalogInformation.Origin is PackageCatalogOrigin.Predefined ? PredefinedString : UserString });
+                        if (!string.IsNullOrEmpty(packageCatalogInformation.Type))
+                        {
+                            winGetSourceInfoList.Add(new() { ClassName = TypeString, Content = packageCatalogInformation.Type });
+                        }
+                        winGetSourceInfoList.Add(new() { ClassName = AcceptSourceAgreementsString, Content = packageCatalogInformation.AcceptSourceAgreements ? YesString : NoString });
+                        if (!string.IsNullOrEmpty(packageCatalogInformation.AdditionalPackageCatalogArguments))
+                        {
+                            winGetSourceInfoList.Add(new() { ClassName = AdditionalPackageCatalogArgumentsString, Content = packageCatalogInformation.AdditionalPackageCatalogArguments });
+                        }
+                        string authenticationType = packageCatalogInformation.AuthenticationType switch
+                        {
+                            AuthenticationType.None => NoneString,
+                            AuthenticationType.Unknown => UnknownString,
+                            AuthenticationType.MicrosoftEntraId => MicrosoftEntraIdString,
+                            AuthenticationType.MicrosoftEntraIdForAzureBlobStorage => MicrosoftEntraIdForAzureBlobStorageString,
+                            _ => string.Empty
+                        };
+                        if (!string.IsNullOrEmpty(authenticationType))
+                        {
+                            winGetSourceInfoList.Add(new() { ClassName = AuthenticationTypeString, Content = authenticationType });
+                        }
+                        if (!string.IsNullOrEmpty(packageCatalogInformation.AuthenticationAccount))
+                        {
+                            winGetSourceInfoList.Add(new() { ClassName = AuthenticationAccountString, Content = packageCatalogInformation.AuthenticationAccount });
+                        }
+                        winGetSourceInfoList.Add(new() { ClassName = PackageCatalogBackgroundUpdateIntervalString, Content = Convert.ToString(packageCatalogInformation.PackageCatalogBackgroundUpdateInterval) });
+
                         WinGetSourceModel winGetSource = new()
                         {
                             IsOperating = false,
                             PackageCatalogInformation = packageCatalogInformation,
                             Name = packageCatalogInformation.Name,
                             Arguments = string.IsNullOrEmpty(packageCatalogInformation.Arguments) ? NoneString : packageCatalogReference.Info.Argument,
-                            Explicit = packageCatalogInformation.Explicit ? YesString : NoString,
-                            TrustLevel = packageCatalogInformation.TrustLevel is PackageCatalogTrustLevel.Trusted ? TrustedString : DistrustedString,
-                            SourceId = packageCatalogInformation.Id,
-                            LastUpdateTime = packageCatalogInformation.LastUpdateTime.ToString("yyyy/MM/dd HH:mm"),
-                            Origin = packageCatalogInformation.Origin is PackageCatalogOrigin.Predefined ? PredefinedString : UserString,
-                            Type = packageCatalogInformation.Type,
-                            AcceptSourceAgreements = packageCatalogInformation.AcceptSourceAgreements ? YesString : NoString,
-                            AuthenticationType = packageCatalogInformation.AuthenticationType switch
-                            {
-                                AuthenticationType.None => NoneString,
-                                AuthenticationType.Unknown => UnknownString,
-                                AuthenticationType.MicrosoftEntraId => MicrosoftEntraIdString,
-                                AuthenticationType.MicrosoftEntraIdForAzureBlobStorage => MicrosoftEntraIdForAzureBlobStorageString,
-                                _ => NotAvailableString
-                            },
-                            AdditionalPackageCatalogArguments = string.IsNullOrEmpty(packageCatalogInformation.AdditionalPackageCatalogArguments) ? NoneString : packageCatalogInformation.AdditionalPackageCatalogArguments,
-                            AuthenticationAccount = string.IsNullOrEmpty(packageCatalogInformation.AuthenticationAccount) ? NoneString : packageCatalogInformation.AuthenticationAccount,
-                            PackageCatalogBackgroundUpdateInterval = Convert.ToString(packageCatalogInformation.PackageCatalogBackgroundUpdateInterval),
                             IsInternal = false
                         };
 
+                        foreach (WinGetSourceInfoModel winGetSourceInfoItem in winGetSourceInfoList)
+                        {
+                            winGetSource.WinGetSourceInfoCollection.Add(winGetSourceInfoItem);
+                        }
                         winGetSourceCustomList.Add(winGetSource);
                     }
                 }
