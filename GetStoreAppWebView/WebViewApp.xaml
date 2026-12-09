@@ -10,6 +10,7 @@
                     <XamlControlsResources.MergedDictionaries>
                         <ResourceDictionary Source="ms-appx:///Styles/CommandBar.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ContentDialog.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/TitleBar.xaml" />
                     </XamlControlsResources.MergedDictionaries>
                 </XamlControlsResources>
             </ResourceDictionary.MergedDictionaries>

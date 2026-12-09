@@ -106,6 +106,7 @@
                         <ResourceDictionary Source="ms-appx:///Styles/SettingsCard.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/SettingsExpander.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TabView.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/TitleBar.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ToggleSwitch.xaml" />
                     </XamlControlsResources.MergedDictionaries>
                 </XamlControlsResources>

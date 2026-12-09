@@ -488,7 +488,7 @@ namespace GetStoreApp.Views.Windows
         /// <summary>
         /// 当后退按钮收到交互（如单击或点击）时发生的事件
         /// </summary>
-        private void OnBackClicked(object sender, RoutedEventArgs args)
+        private void OnBackClicked(TitleBar sender, object args)
         {
             if (GetFrameContent() is AppManagerPage appManagerPage && appManagerPage.BreadcrumbBarCollection.Count is 2)
             {
