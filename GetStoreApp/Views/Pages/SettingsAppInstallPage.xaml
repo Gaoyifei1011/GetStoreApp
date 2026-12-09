@@ -27,10 +27,7 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnOpenDevelopersClicked}"
-                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAppInstall/DeveloperOptions')}" />
+                    <HyperlinkButton Click="{x:Bind OnOpenDevelopersClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAppInstall/DeveloperOptions')}" />
 
                     <ToggleSwitch
                         IsOn="{x:Bind AllowUnsignedPackage, Mode=OneWay}"
@@ -48,7 +45,7 @@
                 Style="{StaticResource DefaultSettingsCardStyle}">
 
                 <customcontrol:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xECAA;" />
+                    <FontIcon Glyph="&#xE711;" />
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
@@ -66,7 +63,7 @@
                 Style="{StaticResource DefaultSettingsCardStyle}">
 
                 <customcontrol:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE9D9;" />
+                    <FontIcon Glyph="&#xE733;" />
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch

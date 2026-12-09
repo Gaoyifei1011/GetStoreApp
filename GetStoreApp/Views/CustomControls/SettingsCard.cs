@@ -487,7 +487,6 @@ namespace GetStoreApp.Views.CustomControls
         private void CheckVerticalSpacingState(VisualState state)
         {
             // On state change, checking if the Content should be wrapped (args.g. when the card is made smaller or the ContentAlignment is set to Vertical). If the Content and the Header or Description are not null, we add spacing between the Content and the Header/Description
-
             if (state is not null && (state.Name is RightWrappedState || state.Name is RightWrappedNoIconState || state.Name is VerticalState) && (Content is not null) && (!IsNullOrEmptyString(Header) || !IsNullOrEmptyString(Description)))
             {
                 VisualStateManager.GoToState(this, ContentSpacingState, true);
@@ -501,7 +500,7 @@ namespace GetStoreApp.Views.CustomControls
         [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         private FrameworkElement GetFocusedElement()
         {
-            return FocusManager.GetFocusedElement() as FrameworkElement;
+            return XamlRoot is not null ? FocusManager.GetFocusedElement(XamlRoot) as FrameworkElement : null;
         }
 
         private static bool IsNullOrEmptyString(object obj)

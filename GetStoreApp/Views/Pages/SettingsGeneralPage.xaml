@@ -28,13 +28,9 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnSystemThemeSettingsClicked}"
-                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemThemeSettings')}" />
+                    <HyperlinkButton Click="{x:Bind OnSystemThemeSettingsClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemThemeSettings')}" />
 
                     <ComboBox
-                        VerticalAlignment="Center"
                         ItemsSource="{x:Bind ThemeList}"
                         SelectedItem="{x:Bind Theme, Mode=OneWay}"
                         SelectionChanged="{x:Bind OnThemeSelectionChanged}"
@@ -60,13 +56,9 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnSystemBackdropSettingsClicked}"
-                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemBackdropSettings')}" />
+                    <HyperlinkButton Click="{x:Bind OnSystemBackdropSettingsClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemBackdropSettings')}" />
 
                     <ComboBox
-                        VerticalAlignment="Center"
                         IsEnabled="{x:Bind AdvancedEffectsEnabled, Mode=OneWay}"
                         ItemsSource="{x:Bind BackdropList}"
                         SelectedItem="{x:Bind Backdrop, Mode=OneWay}"
@@ -112,13 +104,9 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnSystemLanguageSettingsClicked}"
-                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemLanguageSettings')}" />
+                    <HyperlinkButton Click="{x:Bind OnSystemLanguageSettingsClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsGeneral/SystemLanguageSettings')}" />
 
                     <ComboBox
-                        VerticalAlignment="Center"
                         ItemsSource="{x:Bind LanguageCollection}"
                         SelectedItem="{x:Bind AppLanguage, Mode=OneWay}"
                         SelectionChanged="{x:Bind OnLanguageSelectionChanged}"

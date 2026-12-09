@@ -118,13 +118,9 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnLearnDoEngineClicked}"
-                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsDownload/LearnDoEngine')}" />
+                    <HyperlinkButton Click="{x:Bind OnLearnDoEngineClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsDownload/LearnDoEngine')}" />
 
                     <ComboBox
-                        VerticalAlignment="Center"
                         ItemsSource="{x:Bind DoEngineModeList}"
                         SelectedItem="{x:Bind DoEngineMode, Mode=OneWay}"
                         SelectionChanged="{x:Bind OnDoEngineModeSelectionChanged}"
@@ -165,10 +161,7 @@
                     <FontIcon Glyph="&#xE90F;" />
                 </customcontrol:SettingsCard.HeaderIcon>
 
-                <Button
-                    VerticalAlignment="Center"
-                    Click="{x:Bind OnConfigurationClicked}"
-                    Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsDownload/Configuration')}" />
+                <Button Click="{x:Bind OnConfigurationClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsDownload/Configuration')}" />
             </customcontrol:SettingsCard>
         </StackPanel>
     </ScrollViewer>

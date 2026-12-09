@@ -89,7 +89,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageArchitecture')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageArchitectureList}"
                             SelectedItem="{x:Bind PackageArchitecture, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageArchitectureSelectionChanged}"
@@ -107,7 +106,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallScopeList}"
                             SelectedItem="{x:Bind PackageInstallScope, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageInstallScopeSelectionChanged}"
@@ -302,7 +300,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallScopeList}"
                             SelectedItem="{x:Bind PackageInstallScope, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageInstallScopeSelectionChanged}"
@@ -320,7 +317,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallMode')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallModeList}"
                             SelectedItem="{x:Bind PackageInstallMode, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageInstallModeSelectionChanged}"
@@ -502,7 +498,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageRepairScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageRepairScopeList}"
                             SelectedItem="{x:Bind PackageRepairScope, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageRepairScopeSelectionChanged}"
@@ -520,7 +515,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageRepairMode')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageRepairModeList}"
                             SelectedItem="{x:Bind PackageRepairMode, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageRepairModeSelectionChanged}"
@@ -646,7 +640,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallScope')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallScopeList}"
                             SelectedItem="{x:Bind PackageInstallScope, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageInstallScopeSelectionChanged}"
@@ -664,7 +657,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('WinGetAppsVersionOptions/PackageInstallMode')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
                             Margin="0,0,2,0"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind PackageInstallModeList}"
                             SelectedItem="{x:Bind PackageInstallMode, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnPackageInstallModeSelectionChanged}"

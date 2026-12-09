@@ -28,7 +28,6 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <ComboBox
-                    VerticalAlignment="Center"
                     ItemsSource="{x:Bind QueryLinksModeList}"
                     SelectedItem="{x:Bind QueryLinksMode, Mode=OneWay}"
                     SelectionChanged="{x:Bind OnQueryLinksModeSelectionChanged}"
@@ -53,7 +52,6 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <ComboBox
-                    VerticalAlignment="Center"
                     ItemsSource="{x:Bind AppLinkOpenModeList}"
                     SelectedItem="{x:Bind AppLinkOpenMode, Mode=OneWay}"
                     SelectionChanged="{x:Bind OnAppLinkOpenModeSelectionChanged}"
@@ -78,7 +76,6 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <ComboBox
-                    VerticalAlignment="Center"
                     ItemsSource="{x:Bind InstallModeList}"
                     SelectedItem="{x:Bind InstallMode, Mode=OneWay}"
                     SelectionChanged="{x:Bind OnInstallModeSelectionChanged}"
@@ -141,7 +138,6 @@
                         Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                         <ComboBox
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind AppUpdateStatusList}"
                             SelectedItem="{x:Bind AppUpdateStatus, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnAppUpdateStatusSelectionChanged}"
@@ -228,7 +224,6 @@
                         Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                         <ComboBox
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind UseSystemRegion.Equals(x:False), Mode=OneWay}"
                             ItemsSource="{x:Bind StoreRegionCollection}"
                             SelectedItem="{x:Bind StoreRegion, Mode=OneWay}"

@@ -276,7 +276,7 @@
             <!--  应用简介信息  -->
             <customcontrol:SettingsExpander
                 Grid.Row="2"
-                Margin="0,0,0,3"
+                Margin="0,0,0,2"
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
@@ -369,7 +369,7 @@
             <!--  项目引用信息  -->
             <customcontrol:SettingsExpander
                 Grid.Row="3"
-                Margin="0,0,0,3"
+                Margin="0,0,0,2"
                 Padding="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"

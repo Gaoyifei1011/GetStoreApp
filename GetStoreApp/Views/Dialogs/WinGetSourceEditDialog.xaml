@@ -72,7 +72,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceName')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
                             Width="280"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind SourceName, Mode=OneWay}"
                             TextChanged="{x:Bind OnSourceNameTextChanged}" />
@@ -81,7 +80,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceUri')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
                             Width="280"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind SourceUri, Mode=OneWay}"
                             TextChanged="{x:Bind OnSourceUriTextChanged}" />
@@ -90,7 +88,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/CustomHeader')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
                             Width="280"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind CustomHeader, Mode=OneWay}"
                             TextChanged="{x:Bind OnCustomHeaderTextChanged}" />
@@ -99,7 +96,6 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/SourceType')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <TextBox
                             Width="280"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             Text="{x:Bind SourceType, Mode=OneWay}"
                             TextChanged="{x:Bind OnSourceTypeTextChanged}" />
@@ -107,7 +103,6 @@
 
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/Explicit')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
                             IsEnabled="{x:Bind IsSaving.Equals(x:False), Mode=OneWay}"
                             IsOn="{x:Bind Explicit, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/ExplicitOffContent')}"
@@ -118,8 +113,6 @@
 
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.GetLocalized('Dialog/CatalogTrustLevel')}" Style="{StaticResource DefaultSettingsCardStyle}">
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind CatalogTrustLevelList}"
                             SelectedItem="{x:Bind SelectedCatalogTrustLevel, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnCatalogTrustLevelSelectionChanged}"

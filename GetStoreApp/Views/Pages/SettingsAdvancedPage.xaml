@@ -28,10 +28,7 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnSystemNotificationSettingsClicked}"
-                        Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/SystemNotificationSettings')}" />
+                    <HyperlinkButton Click="{x:Bind OnSystemNotificationSettingsClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/SystemNotificationSettings')}" />
 
                     <ToggleSwitch
                         IsEnabled="{x:Bind NotificationEnabled, Mode=OneWay}"
@@ -54,10 +51,7 @@
                 </customcontrol:SettingsCard.HeaderIcon>
 
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <HyperlinkButton
-                        VerticalAlignment="Center"
-                        Click="{x:Bind OnRestartExplorerClicked}"
-                        IsEnabled="{x:Bind IsRestarting.Equals(x:False), Mode=OneWay}">
+                    <HyperlinkButton Click="{x:Bind OnRestartExplorerClicked}" IsEnabled="{x:Bind IsRestarting.Equals(x:False), Mode=OneWay}">
 
                         <Grid>
                             <TextBlock Text="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/RestartExplorer')}" Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsRestarting), Mode=OneWay}" />
@@ -107,10 +101,7 @@
                         Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/LogFolder')}"
                         Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                        <Button
-                            VerticalAlignment="Center"
-                            Click="{x:Bind OnOpenLogFolderClicked}"
-                            Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/OpenLogFolder')}" />
+                        <Button Click="{x:Bind OnOpenLogFolderClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/OpenLogFolder')}" />
                     </customcontrol:SettingsCard>
 
                     <customcontrol:SettingsCard
@@ -118,10 +109,7 @@
                         Header="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/ClearLog')}"
                         Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                        <Button
-                            VerticalAlignment="Center"
-                            Click="{x:Bind OnClearClicked}"
-                            Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/Clear')}" />
+                        <Button Click="{x:Bind OnClearClicked}" Content="{x:Bind rootservice:ResourceService.GetLocalized('SettingsAdvanced/Clear')}" />
                     </customcontrol:SettingsCard>
                 </customcontrol:SettingsExpander.Items>
             </customcontrol:SettingsExpander>

@@ -47,7 +47,6 @@
                     </Button>
 
                     <ComboBox
-                        VerticalAlignment="Center"
                         ItemsSource="{x:Bind WinGetSourceList}"
                         SelectedItem="{x:Bind WinGetSource, Mode=OneWay}"
                         SelectionChanged="{x:Bind OnWinGetSourceSelectionChanged}"

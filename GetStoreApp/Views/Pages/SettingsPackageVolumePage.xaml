@@ -162,12 +162,13 @@
                             Margin="0,0,0,2"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
-                            Background="{ThemeResource ExpanderHeaderBackground}"
-                            IsExpanded="False">
+                            IsExpanded="False"
+                            Style="{StaticResource SettingsExpanderExpanderStyle}">
 
                             <Expander.Header>
                                 <Grid
                                     Height="60"
+                                    Margin="18,0,0,0"
                                     HorizontalAlignment="Stretch"
                                     VerticalAlignment="Center">
 
@@ -180,7 +181,7 @@
 
                                     <FontIcon
                                         Grid.Column="0"
-                                        Margin="0,0,12,0"
+                                        Margin="2,0,18,0"
                                         FontSize="16"
                                         Glyph="&#xEDA2;" />
 
@@ -240,7 +241,7 @@
                                     <Button
                                         Grid.Column="3"
                                         MinHeight="{ThemeResource AppBarThemeCompactHeight}"
-                                        Margin="-6,0,-15,0"
+                                        Margin="-6,0,4,0"
                                         Padding="{ThemeResource CommandBarMoreButtonMargin}"
                                         VerticalAlignment="Center"
                                         Foreground="{ThemeResource CommandBarForeground}"
@@ -306,7 +307,8 @@
                             </Expander.Header>
 
                             <Grid
-                                Margin="28,0,0,0"
+                                Padding="54,8,0,8"
+                                Background="{ThemeResource SettingsCardBackground}"
                                 ColumnSpacing="15"
                                 RowSpacing="3">
                                 <Grid.RowDefinitions>

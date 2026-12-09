@@ -40,7 +40,7 @@ namespace GetStoreApp.Views.CustomControls
         internal static readonly DependencyProperty ResourcesProperty = DependencyProperty.RegisterAttached("Resources", typeof(ResourceDictionary), typeof(StyleExtensions), new PropertyMetadata(null, ResourcesChanged));
 
         [DynamicWindowsRuntimeCast(typeof(FrameworkElement)), DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
-        private static void ResourcesChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        private static void ResourcesChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
         {
             if (sender is not FrameworkElement frameworkElement)
             {
@@ -69,7 +69,7 @@ namespace GetStoreApp.Views.CustomControls
                 mergedDictionaries.Remove(existingResourceDictionary);
             }
 
-            if (e.NewValue is ResourceDictionary resource)
+            if (args.NewValue is ResourceDictionary resource)
             {
                 StyleExtensionResourceDictionary clonedResources = new();
                 clonedResources.CopyFrom(resource);
