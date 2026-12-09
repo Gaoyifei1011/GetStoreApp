@@ -411,13 +411,13 @@
     <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" GeneratePathProperty="true" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261201100" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="2.7.0" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.0" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="2.7.0" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.380" GeneratePathProperty="true" />
-    <PackageReference Include="Microsoft.WindowsPackageManager.InProcCom" Version="1.30.310" GeneratePathProperty="true" IncludeAssets="none" />
+    <PackageReference Include="Microsoft.WindowsPackageManager.InProcCom" Version="1.30.320" GeneratePathProperty="true" IncludeAssets="none" />
     <PackageReference Include="Mile.Aria2" Version="1.0.1050" />
 
     <Page Update="Styles\AutoSuggestBox.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
@@ -433,6 +433,7 @@
     <Page Update="Styles\SettingsCard.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Update="Styles\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Update="Styles\TabView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Update="Styles\TitleBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Update="Styles\ToggleSwitch.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Update="Views\Dialogs\AppInformationDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Update="Views\Dialogs\AppRunningDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
