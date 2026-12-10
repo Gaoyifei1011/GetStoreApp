@@ -6,7 +6,12 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <XamlControlsResources />
+                <XamlControlsResources>
+                    <XamlControlsResources.MergedDictionaries>
+                        <ResourceDictionary Source="ms-appx:///Styles/CustomControls/InstallerApp/SettingsCard.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/CustomControls/InstallerApp/SettingsExpander.xaml" />
+                    </XamlControlsResources.MergedDictionaries>
+                </XamlControlsResources>
             </ResourceDictionary.MergedDictionaries>
 
             <x:Double x:Key="TeachingTipMinWidth">0</x:Double>

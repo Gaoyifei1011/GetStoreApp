@@ -242,7 +242,6 @@
   "ShowPrompt": "安装更新时显示窗口：",
   "Size": "大小",
   "Start": "启动",
-  "StartApp": "启动应用",
   "SupportedArchitecture": "支持的架构：",
   "TargetDeviceFamily": "应用包设备系列信息",
   "TargetDeviceName": "目标设备名称",

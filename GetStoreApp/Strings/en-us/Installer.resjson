@@ -242,7 +242,6 @@
   "ShowPrompt": "Display window when installing update: ",
   "Size": "Size",
   "Start": "Start",
-  "StartApp": "Launch app",
   "SupportedArchitecture": "Supported architecture: ",
   "TargetDeviceFamily": "Package device family information",
   "TargetDeviceName": "Target device name",

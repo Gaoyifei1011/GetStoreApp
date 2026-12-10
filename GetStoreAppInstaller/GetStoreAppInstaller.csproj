@@ -62,7 +62,9 @@
   
   <ItemGroup>
     <ApplicationDefinition Include="InstallerApp.xaml" SubType="Designer" />
-    
+
+    <None Remove="Styles\CustomControls\InstallerApp\SettingsCard.xaml" />
+    <None Remove="Styles\CustomControls\InstallerApp\SettingsExpander.xaml" />
     <None Remove="Views\NotificationTips\CopyPasteInstallerNotificationTip.xaml" />
 		<None Remove="Views\Windows\InstallerWindow.xaml" />
 
@@ -76,6 +78,8 @@
 		<PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
 		
 		<Page Remove="InstallerApp.xaml" />
+    <Page Update="Styles\CustomControls\InstallerApp\SettingsCard.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Update="Styles\CustomControls\InstallerApp\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Update="Views\NotificationTips\CopyPasteInstallerNotificationTip.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
 		<Page Update="Views\Windows\InstallerWindow.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
 	</ItemGroup>

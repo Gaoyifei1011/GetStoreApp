@@ -6,7 +6,7 @@
     xmlns:win="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="ms-appx:///Styles/SettingsCard.xaml" />
+        <ResourceDictionary Source="ms-appx:///Styles/CustomControls/MainApp/SettingsCard.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <x:String x:Key="SettingsExpanderChevronToolTip">Show all settings</x:String>

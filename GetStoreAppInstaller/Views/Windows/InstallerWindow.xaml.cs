@@ -1388,18 +1388,9 @@ namespace GetStoreAppInstaller.Views.Windows
         }
 
         /// <summary>
-        /// 显示启动应用浮出控件
-        /// </summary>
-        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
-        private void OnStartClicked(object sender, RoutedEventArgs args)
-        {
-            FlyoutBase.ShowAttachedFlyout(sender as FrameworkElement);
-        }
-
-        /// <summary>
         /// 启动应用
         /// </summary>
-        private void OnStartAppClicked(object sender, RoutedEventArgs args)
+        private void OnStartClicked(SplitButton sender, SplitButtonClickEventArgs args)
         {
             StartApp(PackageFamilyName);
         }
@@ -1418,6 +1409,38 @@ namespace GetStoreAppInstaller.Views.Windows
         private void OnOpenAppCachedFolderClicked(object sender, RoutedEventArgs args)
         {
             OpenAppCacheFolder(PackageFamilyName);
+        }
+
+        /// <summary>
+        /// 了解更新设置
+        /// </summary>
+        private void OnLearnUpdateSettingsClicked(object sender, RoutedEventArgs args)
+        {
+            OnLearnUpdateSettings();
+        }
+
+        /// <summary>
+        /// 了解目标设备系列
+        /// </summary>
+        private void OnLearnTargetDeviceFamilyClicked(object sender, RoutedEventArgs args)
+        {
+            OnLearnTargetDeviceFamily();
+        }
+
+        /// <summary>
+        /// 了解应用包依赖
+        /// </summary>
+        private void OnLearnPackageDependencyClicked(object sender, RoutedEventArgs args)
+        {
+            OnLearnPackageDependency();
+        }
+
+        /// <summary>
+        /// 了解应用包功能
+        /// </summary>
+        private void OnLearnPackageCapabilityClicked(object sender, RoutedEventArgs args)
+        {
+            OnLearnPackageCapability();
         }
 
         /// <summary>
@@ -1946,7 +1969,7 @@ namespace GetStoreAppInstaller.Views.Windows
                                                 {
                                                     Marshal.Release(Program.StrategyBasedComWrappers.GetOrCreateComInterfaceForObject(applicationFileStream, CreateComInterfaceFlags.None));
 
-                                                    ManifestInformation manifestInformation = ParsePackageManifest(appxPackageReader, true, packageInformation.LanguageList);
+                                                    ManifestInformation manifestInformation = ParsePackageManifest(appxPackageReader, true, packageInformation.LanguageList.AsReadOnly());
 
                                                     packageInformation.PackageFileType = PackageFileType.Package;
                                                     packageInformation.CapabilityList.AddRange(manifestInformation.CapabilityList);
@@ -1971,7 +1994,7 @@ namespace GetStoreAppInstaller.Views.Windows
                                             // 获取应用包图标
                                             if (!string.IsNullOrEmpty(packageInformation.Logo))
                                             {
-                                                if (ParsePackageBundleScaleFiles(appxBundleReader, packageManifestInformation.ScaleResourceList) is ReadOnlyDictionary<string, IAppxFile> scaleBundleFileDict)
+                                                if (ParsePackageBundleScaleFiles(appxBundleReader, packageManifestInformation.ScaleResourceList.AsReadOnly()) is ReadOnlyDictionary<string, IAppxFile> scaleBundleFileDict)
                                                 {
                                                     packageInformation.ImageLogo = await GetPackageBundleLogoAsync(packageInformation.Logo, scaleBundleFileDict);
                                                 }
@@ -2340,7 +2363,7 @@ namespace GetStoreAppInstaller.Views.Windows
         /// <summary>
         /// 解析应用包清单
         /// </summary>
-        private ManifestInformation ParsePackageManifest(IAppxPackageReader appxPackageReader, bool isBundle, List<string> bundleLanguageList)
+        private ManifestInformation ParsePackageManifest(IAppxPackageReader appxPackageReader, bool isBundle, ReadOnlyCollection<string> bundleLanguageCollection)
         {
             ManifestInformation manifestInformation = new();
 
@@ -2381,9 +2404,9 @@ namespace GetStoreAppInstaller.Views.Windows
                     // 查找符合显示的语言
                     if (isBundle)
                     {
-                        if (bundleLanguageList is not null && bundleLanguageList.Count > 0)
+                        if (bundleLanguageCollection is not null && bundleLanguageCollection.Count > 0)
                         {
-                            manifestInformation.LanguageList.AddRange(bundleLanguageList);
+                            manifestInformation.LanguageList.AddRange(bundleLanguageCollection);
                         }
                     }
                     else
@@ -2784,19 +2807,19 @@ namespace GetStoreAppInstaller.Views.Windows
         /// <summary>
         /// 解析应用捆绑包带缩放资源的文件
         /// </summary>
-        private ReadOnlyDictionary<string, IAppxFile> ParsePackageBundleScaleFiles(IAppxBundleReader appxBundleReader, List<string> scaleResourceList)
+        private ReadOnlyDictionary<string, IAppxFile> ParsePackageBundleScaleFiles(IAppxBundleReader appxBundleReader, ReadOnlyCollection<string> scaleResourceCollection)
         {
             Dictionary<string, IAppxFile> bundleFileDict = [];
 
             // 读取捆绑包的二进制文件
-            if (appxBundleReader is not null && scaleResourceList is not null && scaleResourceList.Count > 0 && appxBundleReader.GetPayloadPackages(out IAppxFilesEnumerator appxFilesEnumerator) is 0)
+            if (appxBundleReader is not null && scaleResourceCollection is not null && scaleResourceCollection.Count > 0 && appxBundleReader.GetPayloadPackages(out IAppxFilesEnumerator appxFilesEnumerator) is 0)
             {
                 while (appxFilesEnumerator.GetHasCurrent(out bool hasCurrent) is 0 && hasCurrent)
                 {
                     appxFilesEnumerator.GetCurrent(out IAppxFile appxFile);
                     appxFile.GetName(out string packageFileName);
 
-                    foreach (string scaleResourceItem in scaleResourceList)
+                    foreach (string scaleResourceItem in scaleResourceCollection)
                     {
                         if (string.Equals(packageFileName, scaleResourceItem, StringComparison.OrdinalIgnoreCase))
                         {
@@ -2885,7 +2908,8 @@ namespace GetStoreAppInstaller.Views.Windows
                 }
             }
 
-            return GetSpecifiedLogoStream(logo, logoList);
+            logoList.Sort((item1, item2) => item1.Key.CompareTo(item2.Key));
+            return GetSpecifiedLogoStream(logo, logoList.AsReadOnly());
         }
 
         /// <summary>
@@ -2951,7 +2975,8 @@ namespace GetStoreAppInstaller.Views.Windows
                 logoList.Add(KeyValuePair.Create(logoItem.Key, logoItem.Value));
             }
 
-            return GetSpecifiedLogoStream(logo, logoList);
+            logoList.Sort((item1, item2) => item1.Key.CompareTo(item2.Key));
+            return GetSpecifiedLogoStream(logo, logoList.AsReadOnly());
         }
 
         /// <summary>
@@ -3039,20 +3064,18 @@ namespace GetStoreAppInstaller.Views.Windows
         /// <summary>
         /// 获取符合的图标流
         /// </summary>
-        private IStream GetSpecifiedLogoStream(string logo, List<KeyValuePair<string, IAppxFile>> logoList)
+        private IStream GetSpecifiedLogoStream(string logo, ReadOnlyCollection<KeyValuePair<string, IAppxFile>> logoCollection)
         {
             IStream imageFileStream = null;
-            if (logoList is not null && logoList.Count > 0)
+            if (logoCollection is not null && logoCollection.Count > 0)
             {
-                logoList.Sort((item1, item2) => item1.Key.CompareTo(item2.Key));
-
-                if (logoList.Count > 0)
+                if (logoCollection.Count > 0)
                 {
                     int deviceDpi = (int)(rasterizationScale * 100);
 
-                    for (int logoIndex = 0; logoIndex < logoList.Count; logoIndex++)
+                    for (int logoIndex = 0; logoIndex < logoCollection.Count; logoIndex++)
                     {
-                        KeyValuePair<string, IAppxFile> logoItem = logoList[logoIndex];
+                        KeyValuePair<string, IAppxFile> logoItem = logoCollection[logoIndex];
                         MatchCollection scaleMatchCollection = ScaleRegex.Matches(logoItem.Key);
 
                         for (int index = 0; index < scaleMatchCollection.Count; index++)
@@ -3080,7 +3103,7 @@ namespace GetStoreAppInstaller.Views.Windows
                         else
                         {
                             // 若设备的缩放大小超过应用包提供的缩放大小，则使用最后一个
-                            if (Equals(logoIndex, logoList.Count - 1))
+                            if (Equals(logoIndex, logoCollection.Count - 1))
                             {
                                 logoItem.Value.GetStream(out imageFileStream);
                             }
@@ -3090,7 +3113,7 @@ namespace GetStoreAppInstaller.Views.Windows
                     // 没有合适的，则使用文件名对应的图标
                     if (imageFileStream is null)
                     {
-                        foreach (KeyValuePair<string, IAppxFile> logoItem in logoList)
+                        foreach (KeyValuePair<string, IAppxFile> logoItem in logoCollection)
                         {
                             if (string.Equals(logoItem.Key, logo, StringComparison.OrdinalIgnoreCase))
                             {
@@ -3103,9 +3126,9 @@ namespace GetStoreAppInstaller.Views.Windows
                     // 没有选中，则选择第一个
                     if (imageFileStream is null)
                     {
-                        if (logoList.Count > 0)
+                        if (logoCollection.Count > 0)
                         {
-                            logoList[0].Value.GetStream(out imageFileStream);
+                            logoCollection[0].Value.GetStream(out imageFileStream);
                         }
                     }
                 }
@@ -3423,9 +3446,9 @@ namespace GetStoreAppInstaller.Views.Windows
         /// <summary>
         /// 安装应用包
         /// </summary>
-        private async Task<(bool, bool, PackageDeploymentResult, Exception)> InstallPackageAsync(string packageName, string packageFamilyName, List<InstallDependencyModel> installDependencyList)
+        private async Task<(bool, bool, PackageDeploymentResult, Exception)> InstallPackageAsync(string packageName, string packageFamilyName, ReadOnlyCollection<InstallDependencyModel> installDependencyCollection)
         {
-            if (string.IsNullOrEmpty(packageName) || string.IsNullOrEmpty(packageFamilyName) || installDependencyList is null)
+            if (string.IsNullOrEmpty(packageName) || string.IsNullOrEmpty(packageFamilyName) || installDependencyCollection is null)
             {
                 return default;
             }
@@ -3451,9 +3474,9 @@ namespace GetStoreAppInstaller.Views.Windows
                             TargetVolume = PackageVolume.GetDefault()
                         };
 
-                        if (installDependencyList.Count > 0)
+                        if (installDependencyCollection.Count > 0)
                         {
-                            foreach (InstallDependencyModel installDependencyItem in installDependencyList)
+                            foreach (InstallDependencyModel installDependencyItem in installDependencyCollection)
                             {
                                 addPackageOptions.DependencyPackageUris.Add(new(installDependencyItem.DependencyPath));
                             }
@@ -3655,6 +3678,78 @@ namespace GetStoreAppInstaller.Views.Windows
                     {
                         LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreAppInstaller), nameof(InstallerWindow), nameof(OpenAppCacheFolder), 1, e);
                     }
+                }
+            });
+        }
+
+        /// <summary>
+        /// 了解更新设置
+        /// </summary>
+        private void OnLearnUpdateSettings()
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await Launcher.LaunchUriAsync(new("https://learn.microsoft.com/windows/msix/app-installer/how-to-create-appinstaller-file"));
+                }
+                catch (Exception e)
+                {
+                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
+                }
+            });
+        }
+
+        /// <summary>
+        /// 了解目标设备系列
+        /// </summary>
+        private void OnLearnTargetDeviceFamily()
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await Launcher.LaunchUriAsync(new("https://learn.microsoft.com/uwp/extension-sdks/device-families-overview"));
+                }
+                catch (Exception e)
+                {
+                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
+                }
+            });
+        }
+
+        /// <summary>
+        /// 了解应用包依赖
+        /// </summary>
+        private void OnLearnPackageDependency()
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await Launcher.LaunchUriAsync(new("https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-packagedependency"));
+                }
+                catch (Exception e)
+                {
+                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
+                }
+            });
+        }
+
+        /// <summary>
+        /// 了解应用包功能
+        /// </summary>
+        private void OnLearnPackageCapability()
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await Launcher.LaunchUriAsync(new("https://learn.microsoft.com/windows/uwp/packaging/app-capability-declarations"));
+                }
+                catch (Exception e)
+                {
+                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
                 }
             });
         }
