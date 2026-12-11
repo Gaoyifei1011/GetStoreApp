@@ -295,7 +295,7 @@
                     <customcontrol:SettingsCard Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <customcontrol:SettingsCard.Header>
                             <TextBlock
-                                Margin="-28,10,16,5"
+                                Margin="-28,5,16,5"
                                 HorizontalAlignment="Left"
                                 FontSize="15"
                                 FontWeight="Normal"
@@ -319,7 +319,7 @@
                     <customcontrol:SettingsCard Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <customcontrol:SettingsCard.Header>
                             <TextBlock
-                                Margin="-28,10,16,5"
+                                Margin="-28,0,16,5"
                                 HorizontalAlignment="Left"
                                 FontSize="15"
                                 FontWeight="Normal"
@@ -343,7 +343,7 @@
                     <customcontrol:SettingsCard Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <customcontrol:SettingsCard.Header>
                             <TextBlock
-                                Margin="-28,10,16,5"
+                                Margin="-28,0,16,5"
                                 HorizontalAlignment="Left"
                                 FontSize="15"
                                 FontWeight="Normal"

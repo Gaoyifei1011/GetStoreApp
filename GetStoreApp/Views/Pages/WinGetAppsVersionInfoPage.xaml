@@ -233,10 +233,14 @@
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <TextBlock Grid.Column="0" Text="{x:Bind ClassName}" />
+                                                <TextBlock
+                                                    Grid.Column="0"
+                                                    HorizontalAlignment="Left"
+                                                    Text="{x:Bind ClassName}" />
 
                                                 <TextBlock
                                                     Grid.Column="1"
+                                                    HorizontalAlignment="Left"
                                                     IsTextSelectionEnabled="True"
                                                     Text="{x:Bind StringContent}"
                                                     TextWrapping="Wrap" />

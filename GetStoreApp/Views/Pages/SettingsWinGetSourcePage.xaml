@@ -319,8 +319,8 @@
 
                             <customcontrol:SettingsExpander.Items>
                                 <customcontrol:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+
                                     <ListView
-                                        Margin="-2,0,0,0"
                                         ItemsSource="{x:Bind WinGetSourceInfoCollection}"
                                         SelectionMode="None"
                                         Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(WinGetSourceInfoCollection.Count), Mode=OneWay}">
@@ -346,10 +346,14 @@
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
 
-                                                    <TextBlock Grid.Column="0" Text="{x:Bind ClassName}" />
+                                                    <TextBlock
+                                                        Grid.Column="0"
+                                                        HorizontalAlignment="Left"
+                                                        Text="{x:Bind ClassName}" />
 
                                                     <TextBlock
                                                         Grid.Column="1"
+                                                        HorizontalAlignment="Left"
                                                         IsTextSelectionEnabled="True"
                                                         Text="{x:Bind Content}"
                                                         TextWrapping="Wrap" />
