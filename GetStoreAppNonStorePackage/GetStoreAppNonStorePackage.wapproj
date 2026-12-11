@@ -46,7 +46,7 @@
     <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
     <GenerateTestArtifacts>true</GenerateTestArtifacts>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
-    <PackageCertificateKeyFile>GetStoreAppNonStorePackage_SignKey.pfx</PackageCertificateKeyFile>
+    <PackageCertificateKeyFile>GetStoreAppNonStorePackage_TemporaryKey.pfx</PackageCertificateKeyFile>
     <ProjectGuid>CA6C2DC4-C96D-4C23-AE18-FC7150BEF554</ProjectGuid>
     <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
     <TargetFrameworkMoniker>.NETCoreApp,Version=v11.0</TargetFrameworkMoniker>
@@ -85,6 +85,9 @@
     <ProjectReference Include="..\GetStoreAppPinner\GetStoreAppPinner.csproj" />
     <ProjectReference Include="..\GetStoreAppShellExtension\GetStoreAppShellExtension.csproj" />
     <ProjectReference Include="..\GetStoreAppWebView\GetStoreAppWebView.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="GetStoreAppNonStorePackage_TemporaryKey.pfx" />
   </ItemGroup>
   <Import Project="$(WapProjPath)\Microsoft.DesktopBridge.targets" />
   <!--将生成的文件放到应用包的根目录-->
