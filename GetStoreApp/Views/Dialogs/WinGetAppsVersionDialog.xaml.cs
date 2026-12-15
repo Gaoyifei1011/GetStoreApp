@@ -87,7 +87,7 @@ namespace GetStoreApp.Views.Dialogs
         [DynamicWindowsRuntimeCast(typeof(ContentLinkInfo))]
         private void OnItemClicked(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)
         {
-            if (args.Item is ContentLinkInfo contentLinkInfo && BreadCollection.Count is 2 && string.Equals(contentLinkInfo.SecondaryText, BreadCollection[0].SecondaryText))
+            if (args.Item is ContentLinkInfo breadcrumbBarItem && BreadCollection.Count is 2 && string.Equals(breadcrumbBarItem.SecondaryText, BreadCollection[0].SecondaryText))
             {
                 NavigateTo(PageCollection[0], null, false);
             }

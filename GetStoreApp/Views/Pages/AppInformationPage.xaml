@@ -54,7 +54,6 @@
         <StackPanel Margin="30,0,30,30" Spacing="2">
             <!--  应用信息  -->
             <customcontrol:SettingsExpander
-                Background="{ThemeResource ExpanderHeaderBackground}"
                 Header="{x:Bind rootservice:ResourceService.GetLocalized('AppInformation/AppInformation')}"
                 IsExpanded="True"
                 Style="{StaticResource DefaultSettingsExpanderStyle}">
