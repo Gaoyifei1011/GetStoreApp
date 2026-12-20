@@ -2,6 +2,8 @@
   <PropertyGroup>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<AnalysisLevel>latest</AnalysisLevel>
+    <ApplicationIcon>Assets\GetStoreAppPinner.ico</ApplicationIcon>
+    <ApplicationManifest>GetStoreAppPinner.manifest</ApplicationManifest>
 		<AssemblyName>GetStoreAppPinner</AssemblyName>
 		<CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
 		<DefaultLanguage>en-US</DefaultLanguage>
@@ -33,7 +35,6 @@
     <UseWindowsSDKPreview>true</UseWindowsSDKPreview>
     <UseUWP>true</UseUWP>
 		<WebView2NeverCopyLoaderDllToOutputDirectory>true</WebView2NeverCopyLoaderDllToOutputDirectory>
-		<Win32Resource>GetStoreAppPinner.res</Win32Resource>
 		<WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>
 		<XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
   </PropertyGroup>
@@ -59,6 +60,8 @@
   </PropertyGroup>
 
 	<ItemGroup>
+    <Content Remove="Assets\GetStoreAppPinner.ico" />
+    
 		<None Remove="Views\Pages\PinnerPage.xaml" />
 		
 		<PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
@@ -76,5 +79,30 @@
 		<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" />
 		<Copy SourceFiles="$(NativeOutputPath)$(AssemblyName).exe" DestinationFiles="$(ProjectDir)obj\$(Platform)\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\apphost.exe" />
 	</Target>
+
+  <!--Native AOT 编译时纠正生成 exe 文件的 OriginalName 和 InternalName-->
+  <Target Name="SetNativeAotFileName"
+        BeforeTargets="CoreCompile"
+        Condition="'$(PublishAot)' == 'true'
+                     and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')
+                     and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win'))
+                     and '$(MSBuildProjectExtension)' == '.csproj'
+                     and '$(DesignTimeBuild)' != 'true'
+                     and '$(Win32Resource)' == ''
+                     and '$(IlcGenerateWin32Resources)' != 'false'">
+    <PropertyGroup>
+      <_NativeAotModuleRsp>$(IntermediateOutputPath)$(MSBuildProjectName).NativeAotModule.rsp</_NativeAotModuleRsp>
+      <CompilerResponseFile>$(CompilerResponseFile);$(_NativeAotModuleRsp)</CompilerResponseFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_NativeAotModuleRsp)"
+                      Lines="/modulename:&quot;$(TargetName).exe&quot;"
+                      Encoding="UTF-8"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <CustomAdditionalCompileInputs Include="$(_NativeAotModuleRsp)" />
+      <FileWrites Include="$(_NativeAotModuleRsp)" />
+    </ItemGroup>
+  </Target>
 </Project>
  

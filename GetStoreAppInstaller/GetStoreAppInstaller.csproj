@@ -2,6 +2,8 @@
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AnalysisLevel>latest</AnalysisLevel>
+    <ApplicationIcon>Assets\GetStoreAppInstaller.ico</ApplicationIcon>
+    <ApplicationManifest>GetStoreAppInstaller.manifest</ApplicationManifest>
     <AssemblyName>GetStoreAppInstaller</AssemblyName>
     <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
     <DefaultLanguage>en-US</DefaultLanguage>
@@ -32,7 +34,6 @@
     <TrimmerRemoveSymbols>true</TrimmerRemoveSymbols>
     <UseWindowsSDKPreview>true</UseWindowsSDKPreview>
     <WebView2NeverCopyLoaderDllToOutputDirectory>true</WebView2NeverCopyLoaderDllToOutputDirectory>
-    <Win32Resource>GetStoreAppInstaller.res</Win32Resource>
 		<WindowsAppSDKBackgroundTask>false</WindowsAppSDKBackgroundTask>
 		<WindowsAppSDKDeploymentManagerInitialize>false</WindowsAppSDKDeploymentManagerInitialize>
 		<WindowsAppSDKSingleFileVerifyConfiguration>false</WindowsAppSDKSingleFileVerifyConfiguration>
@@ -63,6 +64,8 @@
   <ItemGroup>
     <ApplicationDefinition Include="InstallerApp.xaml" SubType="Designer" />
 
+    <Content Remove="Assets\GetStoreAppInstaller.ico" />
+
     <None Remove="Styles\CustomControls\InstallerApp\SettingsCard.xaml" />
     <None Remove="Styles\CustomControls\InstallerApp\SettingsExpander.xaml" />
     <None Remove="Views\NotificationTips\CopyPasteInstallerNotificationTip.xaml" />
@@ -88,5 +91,30 @@
   <Target Name="AutoPublish" AfterTargets="AfterBuild" Condition="'$(Configuration)|$(ForceAotCompile)|$(PublishAot)' == 'Debug|true|true'">
     <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" />
     <Copy SourceFiles="$(NativeOutputPath)$(AssemblyName).exe" DestinationFiles="$(ProjectDir)obj\$(Platform)\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\apphost.exe" />
+  </Target>
+
+  <!--Native AOT 编译时纠正生成 exe 文件的 OriginalName 和 InternalName-->
+  <Target Name="SetNativeAotFileName"
+        BeforeTargets="CoreCompile"
+        Condition="'$(PublishAot)' == 'true'
+                     and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')
+                     and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win'))
+                     and '$(MSBuildProjectExtension)' == '.csproj'
+                     and '$(DesignTimeBuild)' != 'true'
+                     and '$(Win32Resource)' == ''
+                     and '$(IlcGenerateWin32Resources)' != 'false'">
+    <PropertyGroup>
+      <_NativeAotModuleRsp>$(IntermediateOutputPath)$(MSBuildProjectName).NativeAotModule.rsp</_NativeAotModuleRsp>
+      <CompilerResponseFile>$(CompilerResponseFile);$(_NativeAotModuleRsp)</CompilerResponseFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_NativeAotModuleRsp)"
+                      Lines="/modulename:&quot;$(TargetName).exe&quot;"
+                      Encoding="UTF-8"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <CustomAdditionalCompileInputs Include="$(_NativeAotModuleRsp)" />
+      <FileWrites Include="$(_NativeAotModuleRsp)" />
+    </ItemGroup>
   </Target>
 </Project>
