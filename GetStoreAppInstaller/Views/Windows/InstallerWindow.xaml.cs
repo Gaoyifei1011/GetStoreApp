@@ -34,6 +34,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -105,7 +106,7 @@ namespace GetStoreAppInstaller.Views.Windows
         private IAppxFactory appxFactory;
         private IAppxBundleFactory appxBundleFactory;
         private double rasterizationScale;
-        private string fileName;
+        private string filePath;
         private IAsyncOperationWithProgress<PackageDeploymentResult, PackageDeploymentProgress> installPackageWithProgress;
 
         #endregion 第一部分：常量、资源与状态字段
@@ -1118,37 +1119,17 @@ namespace GetStoreAppInstaller.Views.Windows
         private async void OnDrop(object sender, DragEventArgs args)
         {
             DragOperationDeferral dragOperationDeferral = args.GetDeferral();
-
-            try
+            ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+            dragOperationDeferral.Complete();
+            args.Handled = true;
+            if (fileCollection is not null && fileCollection.Count is 1)
             {
-                DataPackageView dataPackageView = args.DataView;
-                fileName = string.Empty;
-
-                if (dataPackageView.Contains(StandardDataFormats.StorageItems) && await args.DataView.GetStorageItemsAsync() is IReadOnlyList<IStorageItem> dragItemsList && dragItemsList.Count > 0)
-                {
-                    try
-                    {
-                        fileName = dragItemsList[0].Path;
-                    }
-                    catch (Exception e)
-                    {
-                        LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreAppInstaller), nameof(InstallerWindow), nameof(OnDrop), 1, e);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreAppInstaller), nameof(InstallerWindow), nameof(OnDrop), 2, e);
-            }
-            finally
-            {
-                args.Handled = true;
-                dragOperationDeferral.Complete();
+                filePath = fileCollection[0];
             }
 
-            if (!string.IsNullOrEmpty(fileName))
+            if (File.Exists(filePath))
             {
-                await ParsePackageAsync(fileName);
+                await ParsePackageAsync(filePath);
             }
         }
 
@@ -1163,11 +1144,11 @@ namespace GetStoreAppInstaller.Views.Windows
             AppWindow.Resize(new(Convert.ToInt32(800 * contentIsland.RasterizationScale), Convert.ToInt32(560 * contentIsland.RasterizationScale)));
             IsParseEmpty = true;
             CanDragFile = true;
-            fileName = Program.FileName;
+            filePath = Program.FileName;
 
-            if (!string.IsNullOrEmpty(fileName))
+            if (File.Exists(filePath))
             {
-                await ParsePackageAsync(fileName);
+                await ParsePackageAsync(filePath);
             }
         }
 
@@ -1202,7 +1183,7 @@ namespace GetStoreAppInstaller.Views.Windows
 
                 if (await fileOpenPicker.PickSingleFileAsync() is PickFileResult pickFileResult)
                 {
-                    fileName = pickFileResult.Path;
+                    filePath = pickFileResult.Path;
                     hasSelectFile = true;
                 }
             }
@@ -1211,9 +1192,9 @@ namespace GetStoreAppInstaller.Views.Windows
                 LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreAppInstaller), nameof(InstallerWindow), nameof(OnOpenPackageClicked), 1, e);
             }
 
-            if (hasSelectFile && !string.IsNullOrEmpty(fileName))
+            if (hasSelectFile && !string.IsNullOrEmpty(filePath))
             {
-                await ParsePackageAsync(fileName);
+                await ParsePackageAsync(filePath);
             }
         }
 
@@ -1309,7 +1290,7 @@ namespace GetStoreAppInstaller.Views.Windows
         /// </summary>
         private async void OnInstallAppClicked(object sender, RoutedEventArgs args)
         {
-            if (File.Exists(fileName))
+            if (File.Exists(filePath))
             {
                 CanDragFile = false;
                 IsCancelInstall = true;
@@ -3455,7 +3436,7 @@ namespace GetStoreAppInstaller.Views.Windows
 
             return await Task.Run(async () =>
             {
-                string extensionName = Path.GetExtension(fileName);
+                string extensionName = Path.GetExtension(filePath);
 
                 if (string.Equals(extensionName, ".appx", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".msix", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".appxbundle", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".msixbundle", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".appinstaller", StringComparison.OrdinalIgnoreCase))
                 {
@@ -3483,7 +3464,7 @@ namespace GetStoreAppInstaller.Views.Windows
                         }
 
                         // 安装目标应用，并获取安装进度
-                        installPackageWithProgress = packageDeploymentManager.AddPackageByUriAsync(new(fileName), addPackageOptions);
+                        installPackageWithProgress = packageDeploymentManager.AddPackageByUriAsync(new(filePath), addPackageOptions);
 
                         // 更新安装进度
                         installPackageWithProgress.Progress = (result, progress) => OnPackageInstallProgress(result, progress);
@@ -3807,6 +3788,39 @@ namespace GetStoreAppInstaller.Views.Windows
         }
 
         /// <summary>
+        /// 获取拖拽支持选中的文件
+        /// </summary>
+        private async Task<ReadOnlyCollection<string>> GetDragDropSelectedFileCollectionAsync(DataPackageView dataPackageView)
+        {
+            if (dataPackageView is null)
+            {
+                return default;
+            }
+
+            return await Task.Run(async () =>
+            {
+                List<string> fileList = [];
+
+                try
+                {
+                    if (dataPackageView.Contains(StandardDataFormats.StorageItems))
+                    {
+                        foreach (IStorageItem storageItem in await dataPackageView.GetStorageItemsAsync())
+                        {
+                            fileList.Add(storageItem.Path);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreAppInstaller), nameof(InstallerWindow), nameof(GetDragDropSelectedFileCollectionAsync), 1, e);
+                }
+
+                return fileList.AsReadOnly();
+            });
+        }
+
+        /// <summary>
         /// 处理提权模式下的文件拖拽
         /// </summary>
         private async Task DealElevatedDragDropAsync(string filePath, bool canDragFile)
@@ -3820,11 +3834,11 @@ namespace GetStoreAppInstaller.Views.Windows
 
             if (canDragFile && string.Equals(extensionName, ".appx", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".msix", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".appxbundle", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".msixbundle", StringComparison.OrdinalIgnoreCase) || string.Equals(extensionName, ".appinstaller", StringComparison.OrdinalIgnoreCase))
             {
-                fileName = filePath;
+                this.filePath = filePath;
 
-                if (!string.IsNullOrEmpty(fileName))
+                if (!string.IsNullOrEmpty(this.filePath))
                 {
-                    await ParsePackageAsync(fileName);
+                    await ParsePackageAsync(this.filePath);
                 }
             }
         }
