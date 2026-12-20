@@ -23,7 +23,7 @@ namespace GetStoreAppWebView.WindowsAPI.PInvoke.Comctl32
         /// <returns>如果成功安装子类回调，则为 TRUE;否则为 FALSE。</returns>
         [LibraryImport(Comctl32, EntryPoint = "SetWindowSubclass", SetLastError = false), PreserveSig]
         [return: MarshalAs(UnmanagedType.Bool)]
-        internal static partial bool SetWindowSubclass(nint hWnd, SUBCLASSPROC pfnSubclass, uint uIdSubclass, nint dwRefData);
+        internal static partial bool SetWindowSubclass(nint hWnd, SUBCLASSPROC pfnSubclass, nuint uIdSubclass, nint dwRefData);
 
         /// <summary>
         /// 在窗口的子类链中调用下一个处理程序。 子类链中的最后一个处理程序调用窗口的原始窗口过程。
@@ -45,6 +45,6 @@ namespace GetStoreAppWebView.WindowsAPI.PInvoke.Comctl32
         /// <returns>如果成功删除子类回调，则为 TRUE;否则为 FALSE。</returns>
         [LibraryImport(Comctl32, EntryPoint = "RemoveWindowSubclass", SetLastError = false), PreserveSig]
         [return: MarshalAs(UnmanagedType.Bool)]
-        internal static partial bool RemoveWindowSubclass(nint hWnd, SUBCLASSPROC pfnSubclass, uint uIdSubclass);
+        internal static partial bool RemoveWindowSubclass(nint hWnd, SUBCLASSPROC pfnSubclass, nuint uIdSubclass);
     }
 }

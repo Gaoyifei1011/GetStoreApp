@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Foundation.Diagnostics;
 using Windows.System;
+using Windows.System.Diagnostics;
 using Windows.UI.Notifications;
 using WinRT;
 
@@ -288,12 +289,31 @@ namespace GetStoreApp.Views.Pages
                         if (ProcessHelper.GetProcessPIDByName("explorer.exe") is ReadOnlyCollection<uint> processPIDCollection && processPIDCollection.Count > 0)
                         {
                             RM_UNIQUE_PROCESS[] lpRmProcList = new RM_UNIQUE_PROCESS[processPIDCollection.Count];
+                            int processCount = 0;
 
-                            for (int index = 0; index < processPIDCollection.Count; index++)
+                            foreach (uint processId in processPIDCollection)
                             {
-                                lpRmProcList[index].dwProcessId = (int)processPIDCollection[index];
-                                nint hProcess = Kernel32Library.OpenProcess(EDesiredAccess.PROCESS_QUERY_LIMITED_INFORMATION, false, (int)processPIDCollection[index]);
-                                lpRmProcList[index].ProcessStartTime = hProcess != nint.Zero && Kernel32Library.GetProcessTimes(hProcess, out FILETIME creationTime, out FILETIME exitTime, out FILETIME kernelTime, out FILETIME userTime) ? creationTime : new();
+                                try
+                                {
+                                    if (ProcessDiagnosticInfo.TryGetForProcessId(processId) is ProcessDiagnosticInfo processDiagnosticInfo)
+                                    {
+                                        long creationTime = processDiagnosticInfo.ProcessStartTime.ToFileTime();
+
+                                        lpRmProcList[processCount++] = new()
+                                        {
+                                            dwProcessId = (int)processId,
+                                            ProcessStartTime = new()
+                                            {
+                                                dwLowDateTime = unchecked((int)creationTime),
+                                                dwHighDateTime = (int)(creationTime >> 32)
+                                            }
+                                        };
+                                    }
+                                }
+                                catch (UnauthorizedAccessException)
+                                {
+                                    continue;
+                                }
                             }
 
                             dwRmStatus = RstrtmgrLibrary.RmRegisterResources(dwSessionHandle, 0, null, (uint)processPIDCollection.Count, lpRmProcList, 0, null);

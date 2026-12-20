@@ -337,7 +337,7 @@ namespace GetStoreApp.Views.Pages
         {
             int result = await Task.Run(() =>
             {
-                return Shell32Library.ShellExecute(nint.Zero, "runas", Path.Combine(InfoHelper.UserDataPath.LocalAppData, @"Microsoft\WindowsApps", Package.Current.Id.FamilyName, Path.GetFileName(Environment.ProcessPath)), null, null, SHOWWINDOWCMD.SW_SHOWNORMAL);
+                return Convert.ToInt32(Shell32Library.ShellExecute(nint.Zero, "runas", Path.Combine(InfoHelper.UserDataPath.LocalAppData, @"Microsoft\WindowsApps", Package.Current.Id.FamilyName, Path.GetFileName(Environment.ProcessPath)), null, null, SHOWWINDOWCMD.SW_SHOWNORMAL));
             });
 
             //返回值大于 32 代表函数执行成功

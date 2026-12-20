@@ -19,10 +19,10 @@ namespace GetStoreAppInstaller.WindowsAPI.ComTypes
         /// 如果设置为 0，CreateBundleWriter 将捆绑包的版本号设置为派生自当前系统时间的值。 建议传递 0，以便自动生成版本号，并且每个连续调用都会生成更高的版本号。
         /// 例如，如果在 2013/12/23 3：45：00 UTC 上调用 CreateBundleWriter，bundleVersion 设置为 0，则捆绑包的版本号变为 2013.1223.0345.0000。
         /// </param>
-        /// <param name="bundleReader">此方法创建的捆绑编写器。</param>
+        /// <param name="bundleWriter">此方法创建的捆绑编写器。</param>
         /// <returns>如果方法成功，则返回 S_OK。 否则，它将返回一个错误代码，该错误代码包括但不限于下表中的错误代码。</returns>
         [PreserveSig]
-        int CreateBundleWriter([MarshalAs(UnmanagedType.Interface)] IStream inputStream, ulong bundleVersion, [MarshalAs(UnmanagedType.Interface)] out IAppxBundleReader bundleReader);
+        int CreateBundleWriter([MarshalAs(UnmanagedType.Interface)] IStream inputStream, ulong bundleVersion, out nint bundleWriter);
 
         /// <summary>
         /// 创建一个只读捆绑包对象，该对象从 IStream 对象读取其内容。
