@@ -37,7 +37,7 @@
   "PublisherInformation": "Publisher information",
   "ResourceId": "Resource id",
   "SignatureKind": "Signature kind",
-  "Version": "Package version",
   "VerifyIsOk": "Is completed",
+  "Version": "Package version",
   "ViewMore": "View more"
 }
