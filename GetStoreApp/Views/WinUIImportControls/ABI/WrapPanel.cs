@@ -30,7 +30,7 @@ namespace ABI.Microsoft.UI.Xaml.Controls
 
         public static IntPtr GetAbi(IObjectReference value)
         {
-            if (value != null)
+            if (value is not null)
             {
                 return MarshalInterfaceHelper<object>.GetAbi(value);
             }

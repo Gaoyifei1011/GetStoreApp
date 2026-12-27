@@ -147,47 +147,16 @@ namespace GetStoreApp.Views.Pages
         /// </summary>
         private async void OnUpdateExecuteRequested(XamlUICommand sender, ExecuteRequestedEventArgs args)
         {
-            if (args.Parameter is string packageFamilyName && !string.IsNullOrEmpty(packageFamilyName))
+            if (args.Parameter is string familyName && !string.IsNullOrEmpty(familyName))
             {
-                AppUpdateLock.Enter();
-
-                try
+                AppUpdateModel item;
+                lock (AppUpdateLock)
                 {
-                    foreach (AppUpdateModel appUpdateItem in AppUpdateList)
-                    {
-                        if (string.Equals(appUpdateItem.PackageFamilyName, packageFamilyName))
-                        {
-                            appUpdateItem.IsOperating = true;
-
-                            // 安装更新添加成功
-                            if (await UpdatAppAsync(appUpdateItem.PackageFamilyName) is not null)
-                            {
-                                appUpdateItem.IsOperating = false;
-                                appUpdateItem.AppInstallState = AppInstallState.Pending;
-                                appUpdateItem.IsUpdating = true;
-                                appUpdateItem.InstallInformation = PendingString;
-                                appUpdateItem.PercentComplete = 0;
-                            }
-                            // 安装更新添加失败
-                            else
-                            {
-                                appUpdateItem.IsOperating = false;
-                                appUpdateItem.AppInstallState = AppInstallState.Error;
-                                appUpdateItem.IsUpdating = false;
-                                appUpdateItem.InstallInformation = ErrorString;
-                            }
-
-                            break;
-                        }
-                    }
+                    item = AppUpdateList.Find(app => string.Equals(app.PackageFamilyName, familyName, StringComparison.OrdinalIgnoreCase));
                 }
-                catch (Exception e)
+                if (item is not null)
                 {
-                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                }
-                finally
-                {
-                    AppUpdateLock.Exit();
+                    await StartUpdateAsync(item);
                 }
             }
         }
@@ -197,30 +166,26 @@ namespace GetStoreApp.Views.Pages
         /// </summary>
         private async void OnCancelExecuteRequested(XamlUICommand sender, ExecuteRequestedEventArgs args)
         {
-            if (args.Parameter is string packageFamilyName && !string.IsNullOrEmpty(packageFamilyName))
+            if (args.Parameter is string family && !string.IsNullOrEmpty(family))
             {
-                AppUpdateLock.Enter();
-
+                AppUpdateModel item;
+                lock (AppUpdateLock)
+                {
+                    item = AppUpdateList.Find(app => string.Equals(app.PackageFamilyName, family, StringComparison.OrdinalIgnoreCase));
+                    if (item is null || item.IsOperating)
+                    {
+                        return;
+                    }
+                    item.IsOperating = true;
+                }
                 try
                 {
-                    foreach (AppUpdateModel appUpdateItem in AppUpdateList)
-                    {
-                        if (string.Equals(appUpdateItem.PackageFamilyName, packageFamilyName))
-                        {
-                            appUpdateItem.IsOperating = true;
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
+                    await CancelUpdateAppAsync(family);
                 }
                 finally
                 {
-                    AppUpdateLock.Exit();
+                    item.IsOperating = false;
                 }
-
-                await CancelUpdateAppAsync(packageFamilyName);
             }
         }
 
@@ -310,38 +275,15 @@ namespace GetStoreApp.Views.Pages
         /// </summary>
         private async void OnUpdateAllClicked(object sender, RoutedEventArgs args)
         {
-            AppUpdateLock.Enter();
-
-            foreach (AppUpdateModel appUpdateItem in AppUpdateList)
+            List<AppUpdateModel> pending;
+            lock (AppUpdateLock)
             {
-                if (!appUpdateItem.IsUpdating)
-                {
-                    appUpdateItem.IsOperating = true;
-                }
+                // 只在锁内选取本轮候选项。随后遍历独立列表，避免跨 await 枚举可能被回调修改的原集合。
+                pending = AppUpdateList.FindAll(item => !item.IsUpdating && !item.IsOperating);
             }
-
-            foreach (AppUpdateModel appUpdateItem in AppUpdateList)
+            foreach (AppUpdateModel item in pending)
             {
-                if (!appUpdateItem.IsUpdating && appUpdateItem.IsOperating)
-                {
-                    // 安装更新添加成功
-                    if (await UpdatAppAsync(appUpdateItem.PackageFamilyName) is not null)
-                    {
-                        appUpdateItem.IsOperating = false;
-                        appUpdateItem.AppInstallState = AppInstallState.Pending;
-                        appUpdateItem.IsUpdating = true;
-                        appUpdateItem.InstallInformation = PendingString;
-                        appUpdateItem.PercentComplete = 0;
-                    }
-                    // 安装更新添加失败
-                    else
-                    {
-                        appUpdateItem.IsOperating = false;
-                        appUpdateItem.AppInstallState = AppInstallState.Error;
-                        appUpdateItem.IsUpdating = false;
-                        appUpdateItem.InstallInformation = ErrorString;
-                    }
-                }
+                await StartUpdateAsync(item);
             }
         }
 
@@ -385,7 +327,7 @@ namespace GetStoreApp.Views.Pages
                                                            appInstallStatus.InstallState is AppInstallState.Installing;
 
                                 // 更新已取消
-                                if (appInstallStatus.InstallState is AppInstallState.Canceled && appUpdateItem.IsOperating)
+                                if ((appInstallStatus.InstallState is AppInstallState.Canceled or AppInstallState.Error) && appUpdateItem.IsOperating)
                                 {
                                     appUpdateItem.IsOperating = false;
                                 }
@@ -462,7 +404,7 @@ namespace GetStoreApp.Views.Pages
                 AppInstallState.Canceled => CanceledString,
                 AppInstallState.Completed => CompletedString,
                 AppInstallState.Downloading => string.Format(DownloadingString, appInstallStatus.PercentComplete),
-                AppInstallState.Error => string.Format(ErrorString, string.Format("0x{0:X8}", appInstallStatus.ErrorCode.HResult)),
+                AppInstallState.Error => string.Format(ErrorString, appInstallStatus.ErrorCode is Exception error ? string.Format("0x{0:X8}", error.HResult) : NotAvailableString),
                 AppInstallState.Installing => string.Format(InstallingString, appInstallStatus.PercentComplete),
                 AppInstallState.Paused => PausedString,
                 AppInstallState.PausedLowBattery => PausedString,
@@ -479,7 +421,7 @@ namespace GetStoreApp.Views.Pages
         /// <summary>
         /// 更新应用
         /// </summary>
-        private async Task<AppInstallItem> UpdatAppAsync(string packageFamilyName)
+        private async Task<AppInstallItem> UpdateAppAsync(string packageFamilyName)
         {
             if (string.IsNullOrEmpty(packageFamilyName))
             {
@@ -494,7 +436,7 @@ namespace GetStoreApp.Views.Pages
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(AppUpdatePage), nameof(UpdatAppAsync), 1, e);
+                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(AppUpdatePage), nameof(UpdateAppAsync), 1, e);
                     return default;
                 }
             });
@@ -602,7 +544,7 @@ namespace GetStoreApp.Views.Pages
                                 if (string.Equals(appUpdateItem.PackageFamilyName, upgradableAppItem.PackageFamilyName))
                                 {
                                     isExisted = true;
-                                    isUpdating = appUpdateItem.IsUpdating;
+                                    isUpdating = appUpdateItem.IsUpdating || appUpdateItem.IsOperating;
                                     break;
                                 }
                             }
@@ -669,6 +611,45 @@ namespace GetStoreApp.Views.Pages
 
                 return ValueTuple.Create(checkUpdateResult, appUpdateList.AsReadOnly(), exception);
             });
+        }
+
+        /// <summary>
+        /// 开始更新
+        /// </summary>
+        private async Task StartUpdateAsync(AppUpdateModel appUpdateItem)
+        {
+            lock (AppUpdateLock)
+            {
+                // 单项更新和批量更新可能同时命中同一项。检查状态和标记占用必须在同一次加锁内完成。
+                if (!AppUpdateList.Contains(appUpdateItem) || appUpdateItem.IsUpdating || appUpdateItem.IsOperating)
+                {
+                    return;
+                }
+                appUpdateItem.IsOperating = true;
+            }
+
+            try
+            {
+                // 系统调用期间不要持有列表锁，否则更新进度和列表刷新都可能一直等待。
+                AppInstallItem job = await UpdateAppAsync(appUpdateItem.PackageFamilyName);
+                lock (AppUpdateLock)
+                {
+                    // 等待期间条目可能已被移除，或进度回调已把它切换到更新中。
+                    // 此时不能再用较早请求返回的等待状态覆盖新状态。
+                    if (!AppUpdateList.Contains(appUpdateItem) || appUpdateItem.IsUpdating || !appUpdateItem.IsOperating)
+                    {
+                        return;
+                    }
+                    appUpdateItem.IsUpdating = job is not null;
+                    appUpdateItem.AppInstallState = job is null ? AppInstallState.Error : AppInstallState.Pending;
+                    appUpdateItem.InstallInformation = job is null ? string.Format(ErrorString, NotAvailableString) : PendingString;
+                    appUpdateItem.PercentComplete = 0;
+                }
+            }
+            finally
+            {
+                appUpdateItem.IsOperating = false;
+            }
         }
 
         /// <summary>

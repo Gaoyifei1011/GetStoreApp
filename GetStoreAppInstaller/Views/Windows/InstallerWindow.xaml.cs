@@ -113,7 +113,7 @@ namespace GetStoreAppInstaller.Views.Windows
 
         #region 第二部分：属性、集合与事件
 
-        [GeneratedRegex("""scale-(\d{3})""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
+        [GeneratedRegex("""\.scale-(\d{2,3})(?=\.[^.]+$)""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
         private static partial Regex ScaleRegex { get; }
 
         private string WindowTitle
@@ -945,8 +945,11 @@ namespace GetStoreAppInstaller.Views.Windows
             {
                 windowPlacement.length = sizeof(WINDOWPLACEMENT);
             }
-            User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement);
-            WindowPlacementService.SaveWindowPlacement(nameof(InstallerWindow), windowPlacement);
+            // 只有系统返回有效的窗口位置才覆盖上次记录。读取失败时保留原数据，避免保存空矩形。
+            if (User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement))
+            {
+                WindowPlacementService.SaveWindowPlacement(nameof(InstallerWindow), windowPlacement);
+            }
             (Application.Current as InstallerApp).Dispose();
         }
 
@@ -1143,8 +1146,9 @@ namespace GetStoreAppInstaller.Views.Windows
             SetTitleBarTheme(AppWindow.TitleBar, (Content as FrameworkElement).ActualTheme);
             AppWindow.Resize(new(Convert.ToInt32(800 * contentIsland.RasterizationScale), Convert.ToInt32(560 * contentIsland.RasterizationScale)));
             IsParseEmpty = true;
-            CanDragFile = true;
+            CanDragFile = false;
             filePath = Program.FileName;
+            CanDragFile = true;
 
             if (File.Exists(filePath))
             {
@@ -1562,6 +1566,8 @@ namespace GetStoreAppInstaller.Views.Windows
             }
 
             appWindow.Changed -= OnAppWindowChanged;
+            appWindow.Closing -= OnAppWindowClosing;
+            contentIsland.StateChanged -= OnStateChanged;
             contentIsland.Environment.SettingChanged -= OnSettingChanged;
             inputKeyboardSource.SystemKeyDown -= OnSystemKeyDown;
         }
@@ -1653,14 +1659,12 @@ namespace GetStoreAppInstaller.Views.Windows
             }
 
             WINDOWPLACEMENT? windowPlacement = WindowPlacementService.GetWindowPlacement(contentIsland.RasterizationScale, nameof(InstallerWindow));
-            if (windowPlacement.HasValue)
-            {
-                User32Library.SetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), windowPlacement.Value);
-            }
-            else
+            // 没有可用记录或系统拒绝恢复位置时，在当前显示器的工作区内居中。
+            // 工作区原点可能受任务栏或多屏布局影响，计算结果要加上工作区的 X 和 Y 偏移。
+            if (!windowPlacement.HasValue || !User32Library.SetWindowPlacement(Win32Interop.GetWindowFromWindowId(appWindow.Id), windowPlacement.Value))
             {
                 RectInt32 workArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-                appWindow.Move(new((workArea.Width - appWindow.Size.Width) / 2, (workArea.Height - appWindow.Size.Height) / 2));
+                appWindow.Move(new(workArea.X + (workArea.Width - appWindow.Size.Width) / 2, workArea.Y + (workArea.Height - appWindow.Size.Height) / 2));
             }
         }
 
@@ -1944,9 +1948,8 @@ namespace GetStoreAppInstaller.Views.Windows
 
                                             if (!string.IsNullOrEmpty(applicationFileName))
                                             {
-                                                appxBundleReader.GetPayloadPackage(applicationFileName, out IAppxFile applicationFile);
-
-                                                if (applicationFile.GetStream(out IStream applicationFileStream) is 0 && appxFactory.CreatePackageReader(applicationFileStream, out IAppxPackageReader appxPackageReader) is 0)
+                                                if (appxBundleReader.GetPayloadPackage(applicationFileName, out IAppxFile applicationFile) is 0 &&
+                                                    applicationFile.GetStream(out IStream applicationFileStream) is 0 && appxFactory.CreatePackageReader(applicationFileStream, out IAppxPackageReader appxPackageReader) is 0)
                                                 {
                                                     Marshal.Release(Program.StrategyBasedComWrappers.GetOrCreateComInterfaceForObject(applicationFileStream, CreateComInterfaceFlags.None));
 
@@ -2681,9 +2684,11 @@ namespace GetStoreAppInstaller.Views.Windows
         /// </summary>
         private string ParsePackageBundleCompatibleFile(Dictionary<ProcessorArchitecture, string> applicationDict)
         {
-            Architecture osArchitecture = RuntimeInformation.ProcessArchitecture;
+            // 安装器进程可能在兼容模式下运行。选择捆绑包中的应用时应优先匹配操作系统架构，
+            // 不能直接用当前进程的位数判断目标包。
+            Architecture osArchitecture = RuntimeInformation.OSArchitecture;
             string appxFile = null;
-            if (applicationDict is null && applicationDict.Count is 0)
+            if (applicationDict is null || applicationDict.Count is 0)
             {
                 return default;
             }
@@ -2713,6 +2718,16 @@ namespace GetStoreAppInstaller.Views.Windows
                 }
             }
 
+            if (string.IsNullOrEmpty(appxFile))
+            {
+                applicationDict.TryGetValue(ProcessorArchitecture.Neutral, out appxFile);
+            }
+            if (string.IsNullOrEmpty(appxFile) && osArchitecture is Architecture.X64)
+            {
+                applicationDict.TryGetValue(ProcessorArchitecture.X86, out appxFile);
+            }
+
+            // 无匹配架构时仍可读取第一个包的元数据供预览。
             if (string.IsNullOrEmpty(appxFile))
             {
                 foreach (KeyValuePair<ProcessorArchitecture, string> applicationItem in applicationDict)
@@ -2878,7 +2893,7 @@ namespace GetStoreAppInstaller.Views.Windows
             string logoExtensionName = Path.GetExtension(logo);
             string logoFileName = logo[..^logoExtensionName.Length];
 
-            Regex logoRegex = new(string.Format("""{0}(.scale-\d{{3}}){{0,1}}{1}""", logoFileName.Replace(@"\", @"\\"), logoExtensionName), RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            Regex logoRegex = new("^" + Regex.Escape(logoFileName) + @"(?:\.scale-\d{2,3})?" + Regex.Escape(logoExtensionName) + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
             // 读取应用包图标
             foreach (KeyValuePair<string, IAppxFile> appxFileItem in appxFileDict)
@@ -2908,7 +2923,7 @@ namespace GetStoreAppInstaller.Views.Windows
             string logoExtensionName = Path.GetExtension(logo);
             string logoFileName = logo[..^logoExtensionName.Length];
 
-            Regex logoRegex = new(string.Format("""{0}(.scale-\d{{3}}){{0,1}}{1}""", logoFileName.Replace(@"\", @"\\"), logoExtensionName), RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            Regex logoRegex = new("^" + Regex.Escape(logoFileName) + @"(?:\.scale-\d{2,3})?" + Regex.Escape(logoExtensionName) + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             Lock logoLock = new();
             List<Task> logoTaskList = [];
 
@@ -3025,6 +3040,8 @@ namespace GetStoreAppInstaller.Views.Windows
             }
 
             // 查找默认语言的资源信息
+            // 应用语言和系统语言均未匹配时，从默认语言重新向父级查找。
+            // 每轮都沿默认语言自己的 Parent 前进，遇到名称为空的根区域性时结束。
             while (!string.IsNullOrEmpty(defaultCultureInfo.Name))
             {
                 foreach (string language in languageList)
@@ -3035,7 +3052,7 @@ namespace GetStoreAppInstaller.Views.Windows
                     }
                 }
 
-                defaultCultureInfo = systemCultureInfo.Parent;
+                defaultCultureInfo = defaultCultureInfo.Parent;
             }
 
             // 不符合，如果存在资源信息，则返回第一个
@@ -3047,75 +3064,43 @@ namespace GetStoreAppInstaller.Views.Windows
         /// </summary>
         private IStream GetSpecifiedLogoStream(string logo, ReadOnlyCollection<KeyValuePair<string, IAppxFile>> logoCollection)
         {
-            IStream imageFileStream = null;
-            if (logoCollection is not null && logoCollection.Count > 0)
+            if (logoCollection is null || logoCollection.Count is 0)
             {
-                if (logoCollection.Count > 0)
+                return null;
+            }
+            int target = (int)Math.Round(rasterizationScale * 100);
+            List<(int Scale, IAppxFile File)> candidates = [];
+            foreach (KeyValuePair<string, IAppxFile> entry in logoCollection)
+            {
+                Match match = ScaleRegex.Match(entry.Key);
+                if (int.TryParse(match.Groups[1].Value, out int scale))
                 {
-                    int deviceDpi = (int)(rasterizationScale * 100);
-
-                    for (int logoIndex = 0; logoIndex < logoCollection.Count; logoIndex++)
-                    {
-                        KeyValuePair<string, IAppxFile> logoItem = logoCollection[logoIndex];
-                        MatchCollection scaleMatchCollection = ScaleRegex.Matches(logoItem.Key);
-
-                        for (int index = 0; index < scaleMatchCollection.Count; index++)
-                        {
-                            Match matchItem = scaleMatchCollection[index];
-                            GroupCollection scaleDataListGroups = matchItem.Groups;
-
-                            // 选择符合设备缩放大小的图标文件
-                            if (scaleDataListGroups.Count is 2)
-                            {
-                                int scale = Convert.ToInt32(scaleDataListGroups[1].Value);
-
-                                if (scale >= deviceDpi)
-                                {
-                                    logoItem.Value.GetStream(out imageFileStream);
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (imageFileStream is not null)
-                        {
-                            break;
-                        }
-                        else
-                        {
-                            // 若设备的缩放大小超过应用包提供的缩放大小，则使用最后一个
-                            if (Equals(logoIndex, logoCollection.Count - 1))
-                            {
-                                logoItem.Value.GetStream(out imageFileStream);
-                            }
-                        }
-                    }
-
-                    // 没有合适的，则使用文件名对应的图标
-                    if (imageFileStream is null)
-                    {
-                        foreach (KeyValuePair<string, IAppxFile> logoItem in logoCollection)
-                        {
-                            if (string.Equals(logoItem.Key, logo, StringComparison.OrdinalIgnoreCase))
-                            {
-                                logoItem.Value.GetStream(out imageFileStream);
-                                break;
-                            }
-                        }
-                    }
-
-                    // 没有选中，则选择第一个
-                    if (imageFileStream is null)
-                    {
-                        if (logoCollection.Count > 0)
-                        {
-                            logoCollection[0].Value.GetStream(out imageFileStream);
-                        }
-                    }
+                    candidates.Add((scale, entry.Value));
+                }
+                else if (string.Equals(logo, entry.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    candidates.Add((100, entry.Value));
                 }
             }
 
-            return imageFileStream;
+            // 将 80、125 等缩放比例解析为数值后比较。优先选择不小于目标的最小图标，
+            // 都偏小时选择最大的可用图标。若首选资源无法打开，继续尝试其他候选项。
+            candidates.Sort((a, b) =>
+            {
+                if ((a.Scale >= target) != (b.Scale >= target))
+                {
+                    return a.Scale >= target ? -1 : 1;
+                }
+                return a.Scale >= target ? a.Scale.CompareTo(b.Scale) : b.Scale.CompareTo(a.Scale);
+            });
+            foreach ((int Scale, IAppxFile file) in candidates)
+            {
+                if (file.GetStream(out IStream stream) is 0 && stream is not null)
+                {
+                    return stream;
+                }
+            }
+            return null;
         }
 
         /// <summary>

@@ -34,12 +34,37 @@ namespace GetStoreAppShellExtension.Services.Settings
 
             AppLanguage = LocalSettingsService.ReadSetting<string>(settingsKey);
 
-            if (string.IsNullOrEmpty(AppLanguage))
+            // 在设置语言覆盖值之前完成检查，避免把已经失效的标签传给系统。
+            if (!IsSupportedLanguage(AppLanguageList, AppLanguage))
             {
                 AppLanguage = DefaultAppLanguage;
             }
 
             ApplicationLanguages.PrimaryLanguageOverride = AppLanguage;
+        }
+
+        /// <summary>
+        /// 检查本地设置中的语言标签是否仍在当前安装包的语言清单中。
+        /// 首次启动时设置可能为空，升级后旧版本的语言资源也可能已被移除。
+        /// </summary>
+        private static bool IsSupportedLanguage(IReadOnlyList<string> languageList, string candidate)
+        {
+            if (string.IsNullOrEmpty(candidate))
+            {
+                return false;
+            }
+
+            // 语言标签与当前界面文化无关。忽略大小写，但仍要求完整标签匹配，
+            // 例如 en-us 可以匹配 en-US，单独的 en 不能代替 en-US。
+            foreach (string language in languageList)
+            {
+                if (string.Equals(language, candidate, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

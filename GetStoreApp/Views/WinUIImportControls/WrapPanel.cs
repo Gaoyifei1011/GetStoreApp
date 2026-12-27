@@ -60,7 +60,7 @@ namespace Microsoft.UI.Xaml.Controls
         {
             get
             {
-                if (_inner != null)
+                if (_inner is not null)
                 {
                     return _inner.ThisPtr;
                 }
@@ -76,7 +76,7 @@ namespace Microsoft.UI.Xaml.Controls
             get
             {
                 IObjectReference __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory = ___objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory;
-                if (__objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory != null && __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory.IsInCurrentContext)
+                if (__objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory is not null && __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory.IsInCurrentContext)
                 {
                     return __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelFactory;
                 }
@@ -90,7 +90,7 @@ namespace Microsoft.UI.Xaml.Controls
             get
             {
                 IObjectReference __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics = ___objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics;
-                if (__objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics != null && __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics.IsInCurrentContext)
+                if (__objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics is not null && __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics.IsInCurrentContext)
                 {
                     return __objRef_global__Microsoft_UI_Xaml_Controls_IWrapPanelStatics;
                 }

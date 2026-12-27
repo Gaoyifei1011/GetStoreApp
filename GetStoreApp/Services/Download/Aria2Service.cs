@@ -31,7 +31,7 @@ namespace GetStoreApp.Services.Download
         private static string aria2Arguments;
         private static ThreadPoolTimer aria2Timer;
 
-        private static SemaphoreSlim Aria2SemaphoreSlim { get; set; } = new(1, 1);
+        private static SemaphoreSlim Aria2SemaphoreSlim { get; } = new(1, 1);
 
         private static Dictionary<string, string> Aria2DownloadDict { get; } = [];
 
@@ -95,8 +95,7 @@ namespace GetStoreApp.Services.Download
                 try
                 {
                     aria2Timer?.Cancel();
-                    Aria2SemaphoreSlim?.Dispose();
-                    Aria2SemaphoreSlim = null;
+                    aria2Timer = null;
                 }
                 catch (Exception e)
                 {
@@ -123,16 +122,16 @@ namespace GetStoreApp.Services.Download
                 byte[] contentBytes = Encoding.UTF8.GetBytes(versionString);
 
                 Uri rpcServerLinkUri = new(rpcServerLink);
-                HttpStringContent httpStringContent = new(versionString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                using HttpStringContent httpStringContent = new(versionString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                 httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                 httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                HttpClient httpClient = new();
+                using HttpClient httpClient = new();
                 httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                 httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                 httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                HttpResponseMessage response = await httpClient.PostAsync(rpcServerLinkUri, httpStringContent);
+                using HttpResponseMessage response = await httpClient.PostAsync(rpcServerLinkUri, httpStringContent);
                 return response.IsSuccessStatusCode;
             }
             catch (Exception e)
@@ -145,14 +144,14 @@ namespace GetStoreApp.Services.Download
         /// <summary>
         /// 使用下载链接创建下载
         /// </summary>
-        internal static void CreateDownload(string url, string saveFilePath)
+        internal static Task<bool> CreateDownloadAsync(string url, string saveFilePath)
         {
             if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(saveFilePath))
             {
-                return;
+                return Task.FromResult(false);
             }
 
-            Task.Run(async () =>
+            return Task.Run(async () =>
             {
                 try
                 {
@@ -179,16 +178,16 @@ namespace GetStoreApp.Services.Download
                         byte[] contentBytes = Encoding.UTF8.GetBytes(createDownloadString);
 
                         Uri rpcServerLinkUri = new(rpcServerLink);
-                        HttpStringContent httpStringContent = new(createDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                        using HttpStringContent httpStringContent = new(createDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                         httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                         httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                        HttpClient httpClient = new();
+                        using HttpClient httpClient = new();
                         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                         httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                         httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                        HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode &&
@@ -200,11 +199,25 @@ namespace GetStoreApp.Services.Download
                             string gid = resultJsonValue.GetString();
                             if (!string.IsNullOrEmpty(gid))
                             {
-                                Aria2SemaphoreSlim?.Wait();
+                                await Aria2SemaphoreSlim.WaitAsync();
 
                                 try
                                 {
-                                    Aria2DownloadDict.TryAdd(gid, saveFilePath);
+                                    if (!Aria2DownloadDict.TryAdd(gid, saveFilePath))
+                                    {
+                                        return false;
+                                    }
+                                    DownloadProgress?.Invoke(new()
+                                    {
+                                        DownloadID = gid,
+                                        DownloadProgressState = DownloadProgressState.Queued,
+                                        FileName = Path.GetFileName(saveFilePath),
+                                        FilePath = saveFilePath,
+                                        DownloadSpeed = 0,
+                                        CompletedSize = 0,
+                                        TotalSize = 0,
+                                    });
+                                    return true;
                                 }
                                 catch (Exception e)
                                 {
@@ -212,27 +225,17 @@ namespace GetStoreApp.Services.Download
                                 }
                                 finally
                                 {
-                                    Aria2SemaphoreSlim?.Release();
+                                    Aria2SemaphoreSlim.Release();
                                 }
-
-                                DownloadProgress?.Invoke(new()
-                                {
-                                    DownloadID = gid,
-                                    DownloadProgressState = DownloadProgressState.Queued,
-                                    FileName = Path.GetFileName(saveFilePath),
-                                    FilePath = saveFilePath,
-                                    DownloadSpeed = 0,
-                                    CompletedSize = 0,
-                                    TotalSize = 0,
-                                });
                             }
                         }
                     }
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(Aria2Service), nameof(CreateDownload), 1, e);
+                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(Aria2Service), nameof(CreateDownloadAsync), 1, e);
                 }
+                return false;
             });
         }
 
@@ -268,16 +271,16 @@ namespace GetStoreApp.Services.Download
                         byte[] contentBytes = Encoding.UTF8.GetBytes(pauseDownloadString);
 
                         Uri rpcServerLinkUri = new(rpcServerLink);
-                        HttpStringContent httpStringContent = new(pauseDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                        using HttpStringContent httpStringContent = new(pauseDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                         httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                         httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                        HttpClient httpClient = new();
+                        using HttpClient httpClient = new();
                         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                         httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                         httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                        HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode &&
@@ -289,7 +292,7 @@ namespace GetStoreApp.Services.Download
                             string gid = resultJsonValue.GetString();
                             if (!string.IsNullOrEmpty(gid))
                             {
-                                Aria2SemaphoreSlim?.Wait();
+                                await Aria2SemaphoreSlim.WaitAsync();
 
                                 try
                                 {
@@ -313,7 +316,7 @@ namespace GetStoreApp.Services.Download
                                 }
                                 finally
                                 {
-                                    Aria2SemaphoreSlim?.Release();
+                                    Aria2SemaphoreSlim.Release();
                                 }
                             }
                         }
@@ -358,16 +361,16 @@ namespace GetStoreApp.Services.Download
                         byte[] contentBytes = Encoding.UTF8.GetBytes(pauseDownloadString);
 
                         Uri rpcServerLinkUri = new(rpcServerLink);
-                        HttpStringContent httpStringContent = new(pauseDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                        using HttpStringContent httpStringContent = new(pauseDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                         httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                         httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                        HttpClient httpClient = new();
+                        using HttpClient httpClient = new();
                         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                         httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                         httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                        HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode &&
@@ -379,18 +382,26 @@ namespace GetStoreApp.Services.Download
                             string gid = resultJsonValue.GetString();
                             if (!string.IsNullOrEmpty(gid))
                             {
-                                if (Aria2DownloadDict.TryGetValue(gid, out string saveFilePath))
+                                await Aria2SemaphoreSlim.WaitAsync();
+                                try
                                 {
-                                    DownloadProgress?.Invoke(new()
+                                    if (Aria2DownloadDict.TryGetValue(gid, out string saveFilePath))
                                     {
-                                        DownloadID = gid,
-                                        DownloadProgressState = DownloadProgressState.Paused,
-                                        FileName = Path.GetFileName(saveFilePath),
-                                        FilePath = saveFilePath,
-                                        DownloadSpeed = 0,
-                                        CompletedSize = 0,
-                                        TotalSize = 0,
-                                    });
+                                        DownloadProgress?.Invoke(new()
+                                        {
+                                            DownloadID = gid,
+                                            DownloadProgressState = DownloadProgressState.Paused,
+                                            FileName = Path.GetFileName(saveFilePath),
+                                            FilePath = saveFilePath,
+                                            DownloadSpeed = 0,
+                                            CompletedSize = 0,
+                                            TotalSize = 0,
+                                        });
+                                    }
+                                }
+                                finally
+                                {
+                                    Aria2SemaphoreSlim.Release();
                                 }
                             }
                         }
@@ -435,16 +446,16 @@ namespace GetStoreApp.Services.Download
                         byte[] contentBytes = Encoding.UTF8.GetBytes(deleteDownloadString);
 
                         Uri rpcServerLinkUri = new(rpcServerLink);
-                        HttpStringContent httpStringContent = new(deleteDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                        using HttpStringContent httpStringContent = new(deleteDownloadString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                         httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                         httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                        HttpClient httpClient = new();
+                        using HttpClient httpClient = new();
                         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                         httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                         httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                        HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode &&
@@ -456,7 +467,7 @@ namespace GetStoreApp.Services.Download
                             string gid = resultJsonValue.GetString();
                             if (!string.IsNullOrEmpty(gid))
                             {
-                                Aria2SemaphoreSlim?.Wait();
+                                await Aria2SemaphoreSlim.WaitAsync();
 
                                 try
                                 {
@@ -475,7 +486,7 @@ namespace GetStoreApp.Services.Download
                                         });
                                     }
 
-                                    await RemoveResultAsync();
+                                    await RemoveResultAsync(gid);
                                 }
                                 catch (Exception e)
                                 {
@@ -483,7 +494,7 @@ namespace GetStoreApp.Services.Download
                                 }
                                 finally
                                 {
-                                    Aria2SemaphoreSlim?.Release();
+                                    Aria2SemaphoreSlim.Release();
                                 }
                             }
                         }
@@ -536,17 +547,16 @@ namespace GetStoreApp.Services.Download
                         byte[] contentBytes = Encoding.UTF8.GetBytes(tellStatusString);
 
                         Uri rpcServerLinkUri = new(rpcServerLink);
-                        HttpStringContent httpStringContent = new(tellStatusString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                        using HttpStringContent httpStringContent = new(tellStatusString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                         httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                         httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                        HttpClient httpClient = new();
+                        using HttpClient httpClient = new();
                         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                         httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                         httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                        HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
-                        isTellStatusSuccessfully = response.IsSuccessStatusCode;
+                        using HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode &&
@@ -581,6 +591,17 @@ namespace GetStoreApp.Services.Download
                             {
                                 downloadProgressState = DownloadProgressState.Finished;
                             }
+                            else if (string.Equals(status, "removed", StringComparison.OrdinalIgnoreCase))
+                            {
+                                downloadProgressState = DownloadProgressState.Deleted;
+                            }
+                            else
+                            {
+                                return default;
+                            }
+                            // 只有识别出明确的任务状态才允许更新界面。未知状态和无效响应由下轮重试，
+                            // 不能把枚举的默认值当成真实的下载状态。
+                            isTellStatusSuccessfully = true;
                         }
                     }
                 }
@@ -598,7 +619,12 @@ namespace GetStoreApp.Services.Download
         /// </summary>
         private static async void OnTimerElapsed(ThreadPoolTimer threadPoolTimer)
         {
-            Aria2SemaphoreSlim?.Wait();
+            // 定时器不会等待上一次异步请求结束。如果上次轮询或任务变更仍在进行，
+            // 跳过本次触发，避免重复通知同一结果，也避免慢请求导致轮询不断排队。
+            if (!Aria2SemaphoreSlim.Wait(0))
+            {
+                return;
+            }
 
             try
             {
@@ -622,19 +648,19 @@ namespace GetStoreApp.Services.Download
                         });
 
                         // 任务下载失败或完成时从 Aria2 进程中删除队列任务
-                        if (downloadProgressState is DownloadProgressState.Failed || downloadProgressState is DownloadProgressState.Finished)
+                        if (downloadProgressState is DownloadProgressState.Failed or DownloadProgressState.Finished or DownloadProgressState.Deleted)
                         {
                             finishedDownloadKeyList.Add(aria2DownloadItem.Key);
                         }
                     }
                 }
 
+                // 枚举结束后再移除任务，只清理已处理的 GID，保留其他任务尚未读取的结果。
                 foreach (string finishedDownloadKey in finishedDownloadKeyList)
                 {
                     Aria2DownloadDict.Remove(finishedDownloadKey);
+                    await RemoveResultAsync(finishedDownloadKey);
                 }
-
-                await RemoveResultAsync();
             }
             catch (Exception e)
             {
@@ -642,14 +668,14 @@ namespace GetStoreApp.Services.Download
             }
             finally
             {
-                Aria2SemaphoreSlim?.Release();
+                Aria2SemaphoreSlim.Release();
             }
         }
 
         /// <summary>
         /// 移除下载完成结果
         /// </summary>
-        private static async Task RemoveResultAsync()
+        private static async Task RemoveResultAsync(string gid)
         {
             await Task.Run(async () =>
             {
@@ -662,23 +688,24 @@ namespace GetStoreApp.Services.Download
                         {
                             ["jsonrpc"] = JsonValue.CreateStringValue("2.0"),
                             ["id"] = JsonValue.CreateStringValue(string.Empty),
-                            ["method"] = JsonValue.CreateStringValue("aria2.purgeDownloadResult"),
+                            ["method"] = JsonValue.CreateStringValue("aria2.removeDownloadResult"),
+                            ["params"] = new JsonArray { JsonValue.CreateStringValue(gid) }
                         };
 
                         string removeResultString = jsonObject.Stringify();
                         byte[] contentBytes = Encoding.UTF8.GetBytes(removeResultString);
 
                         Uri rpcServerLinkUri = new(rpcServerLink);
-                        HttpStringContent httpStringContent = new(removeResultString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
+                        using HttpStringContent httpStringContent = new(removeResultString, Windows.Storage.Streams.UnicodeEncoding.Utf8);
                         httpStringContent.Headers.ContentLength = Convert.ToUInt64(contentBytes.Length);
                         httpStringContent.Headers.ContentType.CharSet = "utf-8";
 
-                        HttpClient httpClient = new();
+                        using HttpClient httpClient = new();
                         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
                         httpClient.DefaultRequestHeaders.Referer = rpcServerLinkUri;
                         httpClient.DefaultRequestHeaders.TryAppendWithoutValidation("Origin", rpcServerLinkUri.GetLeftPart(UriPartial.Authority));
 
-                        await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new(rpcServerLink), httpStringContent);
                     }
                 }
                 catch (Exception e)

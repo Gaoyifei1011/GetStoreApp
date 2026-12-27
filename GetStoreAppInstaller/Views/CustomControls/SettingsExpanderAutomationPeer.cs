@@ -60,7 +60,7 @@ namespace GetStoreAppInstaller.Views.CustomControls
         internal void RaiseExpandedChangedEvent(bool newValue)
         {
             ExpandCollapseState newState = (newValue) ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
-            ExpandCollapseState oldState = (newState == ExpandCollapseState.Expanded) ? ExpandCollapseState.Collapsed : ExpandCollapseState.Expanded;
+            ExpandCollapseState oldState = newState is ExpandCollapseState.Expanded ? ExpandCollapseState.Collapsed : ExpandCollapseState.Expanded;
             RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty, oldState, newState);
         }
     }

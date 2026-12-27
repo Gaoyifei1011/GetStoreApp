@@ -457,7 +457,7 @@ namespace GetStoreAppInstaller.Views.CustomControls
         {
             if (GetTemplateChild(HeaderIconPresenterHolder) is FrameworkElement headerIconPresenter)
             {
-                headerIconPresenter.Visibility = HeaderIcon != null ? Visibility.Visible : Visibility.Collapsed;
+                headerIconPresenter.Visibility = HeaderIcon is not null ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 

@@ -62,15 +62,16 @@ namespace GetStoreApp.Services.Download
         /// <summary>
         /// 使用下载链接创建下载
         /// </summary>
-        internal static void CreateDownload(string url, string saveFilePath)
+        internal static Task<bool> CreateDownloadAsync(string url, string saveFilePath)
         {
             if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(saveFilePath))
             {
-                return;
+                return Task.FromResult(false);
             }
 
-            Task.Factory.StartNew((param) =>
+            return Task.Run(() =>
             {
+                IDODownload doDownload = null;
                 try
                 {
                     IDOManager doManager = null;
@@ -80,45 +81,51 @@ namespace GetStoreApp.Services.Download
 
                     if (createResult is 0)
                     {
-                        doManager = (IDOManager)Program.StrategyBasedComWrappers.GetOrCreateObjectForComInstance(ppv, CreateObjectFlags.None);
-                        doManager.CreateDownload(out IDODownload doDownload);
-                        ComWrappers.TryGetComInstance(doDownload, out nint doDownloadPointer);
-                        Ole32Library.CoSetProxyBlanket(doDownloadPointer, uint.MaxValue, uint.MaxValue, -1, 0, 3, nint.Zero, 32);
-                        Ole32Library.CoSetProxyBlanket(doDownloadPointer, uint.MaxValue, uint.MaxValue, -1, 0, 3, nint.Zero, 32);
+                        try
+                        {
+                            doManager = (IDOManager)Program.StrategyBasedComWrappers.GetOrCreateObjectForComInstance(ppv, CreateObjectFlags.None);
+                        }
+                        finally
+                        {
+                            Marshal.Release(ppv);
+                        }
+                        Marshal.ThrowExceptionForHR(doManager.CreateDownload(out doDownload));
+                        if (ComWrappers.TryGetComInstance(doDownload, out nint doDownloadPointer))
+                        {
+                            try
+                            {
+                                Ole32Library.CoSetProxyBlanket(doDownloadPointer, uint.MaxValue, uint.MaxValue, -1, 0, 3, nint.Zero, 32);
+                            }
+                            finally
+                            {
+                                Marshal.Release(doDownloadPointer);
+                            }
+                        }
 
                         // 添加下载信息
-                        ComVariant displayNameVariant = ComVariant.Create(displayName);
-                        doDownload.SetProperty(DODownloadProperty.DODownloadProperty_DisplayName, displayNameVariant);
-                        ComVariant urlVariant = ComVariant.Create(url);
-                        doDownload.SetProperty(DODownloadProperty.DODownloadProperty_Uri, urlVariant);
-                        ComVariant filePathVariant = ComVariant.Create(saveFilePath);
-                        doDownload.SetProperty(DODownloadProperty.DODownloadProperty_LocalPath, filePathVariant);
-                        doDownload.GetProperty(DODownloadProperty.DODownloadProperty_Id, out ComVariant idVariant);
-                        string downloadID = idVariant.As<string>();
+                        using ComVariant displayNameVariant = ComVariant.Create(displayName);
+                        Marshal.ThrowExceptionForHR(doDownload.SetProperty(DODownloadProperty.DODownloadProperty_DisplayName, displayNameVariant));
+                        using ComVariant urlVariant = ComVariant.Create(url);
+                        Marshal.ThrowExceptionForHR(doDownload.SetProperty(DODownloadProperty.DODownloadProperty_Uri, urlVariant));
+                        using ComVariant filePathVariant = ComVariant.Create(saveFilePath);
+                        Marshal.ThrowExceptionForHR(doDownload.SetProperty(DODownloadProperty.DODownloadProperty_LocalPath, filePathVariant));
+                        Marshal.ThrowExceptionForHR(doDownload.GetProperty(DODownloadProperty.DODownloadProperty_Id, out ComVariant idVariant));
+                        using ComVariant id = idVariant;
+                        string downloadID = id.As<string>();
                         DODownloadStatusCallback doDownloadStatusCallback = new()
                         {
                             DownloadID = downloadID
                         };
                         doDownloadStatusCallback.StatusChanged += OnStatusChanged;
 
-                        ComVariant callbackInterfaceVariant = ComVariant.CreateRaw(VarEnum.VT_UNKNOWN, Program.StrategyBasedComWrappers.GetOrCreateComInterfaceForObject(new UnknownWrapper(doDownloadStatusCallback).WrappedObject, CreateComInterfaceFlags.None));
-                        doDownload.SetProperty(DODownloadProperty.DODownloadProperty_CallbackInterface, callbackInterfaceVariant);
-                        ComVariant foregroundVariant = ComVariant.Create(true);
-                        doDownload.SetProperty(DODownloadProperty.DODownloadProperty_ForegroundPriority, foregroundVariant);
+                        using ComVariant callbackInterfaceVariant = ComVariant.CreateRaw(VarEnum.VT_UNKNOWN, Program.StrategyBasedComWrappers.GetOrCreateComInterfaceForObject(new UnknownWrapper(doDownloadStatusCallback).WrappedObject, CreateComInterfaceFlags.None));
+                        Marshal.ThrowExceptionForHR(doDownload.SetProperty(DODownloadProperty.DODownloadProperty_CallbackInterface, callbackInterfaceVariant));
+                        using ComVariant foregroundVariant = ComVariant.Create(true);
+                        Marshal.ThrowExceptionForHR(doDownload.SetProperty(DODownloadProperty.DODownloadProperty_ForegroundPriority, foregroundVariant));
 
-                        deliveryOptimizationLock.Enter();
-
-                        try
+                        lock (deliveryOptimizationLock)
                         {
-                            DeliveryOptimizationDict.TryAdd(downloadID, ValueTuple.Create(saveFilePath, doDownload, doDownloadStatusCallback));
-                        }
-                        catch (Exception e)
-                        {
-                            ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                        }
-                        finally
-                        {
-                            deliveryOptimizationLock.Exit();
+                            DeliveryOptimizationDict.Add(downloadID, (saveFilePath, doDownload, doDownloadStatusCallback));
                         }
 
                         DownloadProgress?.Invoke(new()
@@ -132,14 +139,23 @@ namespace GetStoreApp.Services.Download
                             TotalSize = 0,
                         });
 
-                        doDownload.Start(nint.Zero);
+                        // 创建下载对象和启动传输是两个步骤。启动失败时必须撤销已登记的回调和任务。
+                        int startResult = doDownload.Start(nint.Zero);
+                        if (startResult < 0)
+                        {
+                            OnStatusChanged(doDownloadStatusCallback, doDownload, new() { Error = startResult });
+                            return false;
+                        }
+                        return true;
                     }
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeliveryOptimizationService), nameof(CreateDownload), 1, e);
+                    doDownload?.Abort();
+                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeliveryOptimizationService), nameof(CreateDownloadAsync), 1, e);
                 }
-            }, null, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
+                return false;
+            });
         }
 
         /// <summary>
@@ -287,106 +303,52 @@ namespace GetStoreApp.Services.Download
         /// </summary>
         private static void OnStatusChanged(DODownloadStatusCallback callback, IDODownload doDownload, DO_DOWNLOAD_STATUS status)
         {
-            // 下载文件中
-            if (status.State is DODownloadState.DODownloadState_Transferring)
+            try
             {
-                if (DeliveryOptimizationDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IDODownload doDownload, DODownloadStatusCallback doDownloadStatusCallback) downloadValue))
+                bool failed = status.Error is not 0 || status.ExtendedError is not 0;
+                bool transferred = status.State is DODownloadState.DODownloadState_Transferred;
+                if (!failed && !transferred && status.State is not DODownloadState.DODownloadState_Transferring)
                 {
-                    DownloadProgress?.Invoke(new()
-                    {
-                        DownloadID = callback.DownloadID,
-                        DownloadProgressState = DownloadProgressState.Downloading,
-                        FileName = Path.GetFileName(downloadValue.saveFilePath),
-                        FilePath = downloadValue.saveFilePath,
-                        DownloadSpeed = 0,
-                        CompletedSize = status.BytesTransferred,
-                        TotalSize = status.BytesTotal,
-                    });
+                    return;
                 }
+
+                string path;
+                lock (deliveryOptimizationLock)
+                {
+                    if (!DeliveryOptimizationDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IDODownload doDownload, DODownloadStatusCallback doDownloadStatusCallback) job))
+                    {
+                        return;
+                    }
+                    path = job.saveFilePath;
+                    if (failed || transferred)
+                    {
+                        DeliveryOptimizationDict.Remove(callback.DownloadID);
+                        callback.StatusChanged -= OnStatusChanged;
+                    }
+                }
+                if (!failed && transferred)
+                {
+                    // 传输完成只表示字节已接收。提交文件失败时仍要走失败分支，不能加入已完成列表。
+                    failed = doDownload.Finalize() < 0;
+                }
+                if (failed)
+                {
+                    doDownload.Abort();
+                }
+                DownloadProgress?.Invoke(new()
+                {
+                    DownloadID = callback.DownloadID,
+                    DownloadProgressState = failed ? DownloadProgressState.Failed :
+                        transferred ? DownloadProgressState.Finished : DownloadProgressState.Downloading,
+                    FileName = Path.GetFileName(path),
+                    FilePath = path,
+                    CompletedSize = status.BytesTransferred,
+                    TotalSize = status.BytesTotal == ulong.MaxValue ? 0 : status.BytesTotal
+                });
             }
-            // 下载完成
-            else if (status.State is DODownloadState.DODownloadState_Transferred)
+            catch (Exception e)
             {
-                try
-                {
-                    callback.StatusChanged -= OnStatusChanged;
-                    doDownload.Finalize();
-
-                    deliveryOptimizationLock.Enter();
-
-                    try
-                    {
-                        if (DeliveryOptimizationDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IDODownload doDownload, DODownloadStatusCallback doDownloadStatusCallback) downloadValue))
-                        {
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = callback.DownloadID,
-                                DownloadProgressState = DownloadProgressState.Finished,
-                                FileName = Path.GetFileName(downloadValue.saveFilePath),
-                                FilePath = downloadValue.saveFilePath,
-                                DownloadSpeed = 0,
-                                CompletedSize = status.BytesTransferred,
-                                TotalSize = status.BytesTotal,
-                            });
-
-                            DeliveryOptimizationDict.Remove(callback.DownloadID);
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                    }
-                    finally
-                    {
-                        deliveryOptimizationLock.Exit();
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeliveryOptimizationService), nameof(OnStatusChanged), 1, e);
-                }
-            }
-
-            // 下载错误
-            if (status.Error is not 0 || status.ExtendedError is not 0)
-            {
-                try
-                {
-                    callback.StatusChanged -= OnStatusChanged;
-
-                    deliveryOptimizationLock.Enter();
-
-                    try
-                    {
-                        if (DeliveryOptimizationDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IDODownload doDownload, DODownloadStatusCallback doDownloadStatusCallback) downloadValue))
-                        {
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = callback.DownloadID,
-                                DownloadProgressState = DownloadProgressState.Failed,
-                                FileName = Path.GetFileName(downloadValue.saveFilePath),
-                                FilePath = downloadValue.saveFilePath,
-                                DownloadSpeed = 0,
-                                CompletedSize = status.BytesTransferred,
-                                TotalSize = status.BytesTotal,
-                            });
-
-                            DeliveryOptimizationDict.Remove(callback.DownloadID);
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                    }
-                    finally
-                    {
-                        deliveryOptimizationLock.Exit();
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeliveryOptimizationService), nameof(OnStatusChanged), 2, e);
-                }
+                LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeliveryOptimizationService), nameof(OnStatusChanged), 1, e);
             }
         }
     }

@@ -222,6 +222,9 @@ namespace GetStoreApp.Views.Pages
             {
                 BreadcrumbBarCollection.RemoveAt(1);
             }
+            // 子页切换只会改变当前页面的面包屑，外层 Frame 不一定触发导航事件。
+            // 更新完面包屑后主动刷新标题栏，确保直接打开子页时也能返回。
+            GetStoreApp.Views.Windows.MainWindow.Current?.RefreshBackButton();
         }
 
         /// <summary>

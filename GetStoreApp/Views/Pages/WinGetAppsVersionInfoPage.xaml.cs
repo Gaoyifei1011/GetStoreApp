@@ -192,7 +192,7 @@ namespace GetStoreApp.Views.Pages
             if (!string.IsNullOrEmpty(copyInformation))
             {
                 bool copyResult = CopyPasteHelper.CopyTextToClipBoard(copyInformation);
-                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard,copyResult));
+                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
             }
         }
 
@@ -298,6 +298,8 @@ namespace GetStoreApp.Views.Pages
 
             return await Task.Run(() =>
             {
+                // 列表可能包含相同版本号的多个条目，只标记第一次匹配。所有候选均未匹配时，
+                // 再检查目录是否另行提供了默认安装版本，避免重复添加或解引用空版本。
                 bool hasDefaultVersion = false;
                 List<AvailableVersionModel> availableVersionList = [];
 
@@ -312,11 +314,8 @@ namespace GetStoreApp.Views.Pages
                         {
                             if (catalogPackage.InstalledVersion.CompareToVersion(packageVersionId.Version) is CompareResult.Lesser)
                             {
-                                (bool isDefaultVersion, bool checkedHasDefaultVersion) = CheckDefaultVersion(catalogPackage.DefaultInstallVersion, packageVersionId);
-                                if (checkedHasDefaultVersion && !hasDefaultVersion)
-                                {
-                                    hasDefaultVersion = true;
-                                }
+                                bool isDefaultVersion = !hasDefaultVersion && catalogPackage.DefaultInstallVersion?.CompareToVersion(packageVersionId.Version) is CompareResult.Equal;
+                                hasDefaultVersion |= isDefaultVersion;
 
                                 // 添加所有已经获取到的所有版本
                                 availableVersionList.Add(new()
@@ -329,11 +328,8 @@ namespace GetStoreApp.Views.Pages
                         }
                         else
                         {
-                            (bool isDefaultVersion, bool checkedHasDefaultVersion) = CheckDefaultVersion(catalogPackage.DefaultInstallVersion, packageVersionId);
-                            if (checkedHasDefaultVersion && !hasDefaultVersion)
-                            {
-                                hasDefaultVersion = true;
-                            }
+                            bool isDefaultVersion = !hasDefaultVersion && catalogPackage.DefaultInstallVersion?.CompareToVersion(packageVersionId.Version) is CompareResult.Equal;
+                            hasDefaultVersion |= isDefaultVersion;
 
                             // 添加所有已经获取到的所有版本
                             availableVersionList.Add(new()
@@ -347,7 +343,7 @@ namespace GetStoreApp.Views.Pages
                 }
 
                 // 没有默认版本，把默认版本添加在第一项
-                if (!hasDefaultVersion)
+                if (!hasDefaultVersion && catalogPackage.DefaultInstallVersion is not null)
                 {
                     availableVersionList.Insert(0, new()
                     {
@@ -393,6 +389,11 @@ namespace GetStoreApp.Views.Pages
 
                 return ValueTuple.Create(packageVersionInfo, catalogPackageMetadata);
             });
+
+            if (!ReferenceEquals(SelectedItem, availableVersion))
+            {
+                return;
+            }
 
             if (packageVersionInfo is not null && catalogPackageMetadata is not null)
             {
@@ -570,44 +571,26 @@ namespace GetStoreApp.Views.Pages
         }
 
         /// <summary>
-        /// 检查默认版本信息
-        /// </summary>
-        private (bool, bool) CheckDefaultVersion(PackageVersionInfo packageVersionInfo, PackageVersionId packageVersionId)
-        {
-            bool isDefaultVersion = false;
-            bool hasDefaultVersion = false;
-
-            // 判断是否等同于默认版本
-            if (packageVersionInfo.CompareToVersion(packageVersionId.Version) is CompareResult.Equal)
-            {
-                isDefaultVersion = true;
-                if (!hasDefaultVersion)
-                {
-                    hasDefaultVersion = true;
-                }
-            }
-
-            return ValueTuple.Create(isDefaultVersion, hasDefaultVersion);
-        }
-
-        /// <summary>
         /// 更新可用版本列表信息
         /// </summary>
         private async Task UpdateAvailableVersionListAsync(ReadOnlyCollection<AvailableVersionModel> availableVersionCollection)
         {
-            if (availableVersionCollection is not null && availableVersionCollection.Count > 0)
+            if (availableVersionCollection is null || availableVersionCollection.Count is 0)
             {
-                foreach (AvailableVersionModel availableVersionItem in availableVersionCollection)
-                {
-                    WinGetAppsVersionCollection.Add(availableVersionItem);
+                return;
+            }
 
-                    if (availableVersionItem.IsDefaultVersion)
-                    {
-                        SelectedItem = availableVersionItem;
-                        await InitializeVersionInformationAsync(availableVersionItem);
-                    }
+            AvailableVersionModel preferred = null;
+            foreach (AvailableVersionModel item in availableVersionCollection)
+            {
+                WinGetAppsVersionCollection.Add(item);
+                if (item.IsDefaultVersion)
+                {
+                    preferred ??= item;
                 }
             }
+            SelectedItem = preferred ?? availableVersionCollection[0];
+            await InitializeVersionInformationAsync(SelectedItem);
         }
 
         /// <summary>
@@ -632,7 +615,7 @@ namespace GetStoreApp.Views.Pages
                         }
                         else if (winGetAppInfo.WinGetAppInfoKind is WinGetAppInfoKind.Uri)
                         {
-                            copyInformationList.Add(string.Format("{0}\t{1}", winGetAppInfo.ClassName, string.IsNullOrEmpty(winGetAppInfo.UriContent.AbsoluteUri) ? NotAvailableString : winGetAppInfo.UriContent.AbsoluteUri));
+                            copyInformationList.Add(string.Format("{0}\t{1}", winGetAppInfo.ClassName, string.IsNullOrEmpty(winGetAppInfo.UriContent?.AbsoluteUri) ? NotAvailableString : winGetAppInfo.UriContent.AbsoluteUri));
                         }
                     }
                     return string.Join(Environment.NewLine, copyInformationList);

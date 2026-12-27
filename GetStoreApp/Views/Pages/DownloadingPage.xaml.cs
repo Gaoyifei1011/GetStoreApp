@@ -79,10 +79,18 @@ namespace GetStoreApp.Views.Pages
             if (!isInitialized)
             {
                 isInitialized = true;
-                DownloadSchedulerService.DownloadSchedulerSemaphoreSlim?.Wait();
-                await InitializeDataAsync();
-                await MountDownloadEventAsync();
-                DownloadSchedulerService.DownloadSchedulerSemaphoreSlim?.Release();
+                // 把读取现有数据和订阅后续事件放在同一个临界区内，避免两步之间漏掉任务变化。
+                // 只有成功取得信号量后才进入 try，初始化或订阅抛出异常时也由 finally 释放。
+                await DownloadSchedulerService.DownloadSchedulerSemaphoreSlim.WaitAsync();
+                try
+                {
+                    await InitializeDataAsync();
+                    await MountDownloadEventAsync();
+                }
+                finally
+                {
+                    DownloadSchedulerService.DownloadSchedulerSemaphoreSlim.Release();
+                }
             }
         }
 
@@ -280,6 +288,9 @@ namespace GetStoreApp.Views.Pages
                         if (string.Equals(downloadingItem.DownloadID, downloadScheduler.DownloadID))
                         {
                             downloadingItem.IsOperating = false;
+                            downloadingItem.DownloadSpeed = downloadScheduler.DownloadSpeed;
+                            downloadingItem.CompletedSize = downloadScheduler.CompletedSize;
+                            downloadingItem.TotalSize = downloadScheduler.TotalSize;
                             downloadingItem.DownloadProgressState = downloadScheduler.DownloadProgressState;
                             return;
                         }
@@ -328,6 +339,9 @@ namespace GetStoreApp.Views.Pages
                         if (string.Equals(downloadingItem.DownloadID, downloadScheduler.DownloadID))
                         {
                             downloadingItem.IsOperating = false;
+                            downloadingItem.DownloadSpeed = downloadScheduler.DownloadSpeed;
+                            downloadingItem.CompletedSize = downloadScheduler.CompletedSize;
+                            downloadingItem.TotalSize = downloadScheduler.TotalSize;
                             downloadingItem.DownloadProgressState = downloadScheduler.DownloadProgressState;
                             return;
                         }

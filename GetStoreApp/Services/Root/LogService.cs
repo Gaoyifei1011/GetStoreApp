@@ -187,8 +187,8 @@ namespace GetStoreApp.Services.Root
                         cleanList.Add(exceptionFolderPath);
                     }
 
-                    DeleteFileHelper.DeleteFilesToRecycleBin(cleanList);
-                    return true;
+                    // 向上层传递整批清理的实际结果，用户取消回收站操作时也应保留失败反馈。
+                    return DeleteFileHelper.DeleteFilesToRecycleBin(cleanList.AsReadOnly());
                 }
                 catch (Exception e)
                 {

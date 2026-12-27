@@ -1,6 +1,5 @@
 ﻿using GetStoreApp.Services.Root;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
@@ -28,15 +27,9 @@ namespace GetStoreApp.Helpers.Root
                     return true;
                 }
 
-                List<string> cleanList = [];
-                if (Directory.Exists(folder))
-                {
-                    cleanList.AddRange(folder);
-                }
-
-                // 删除当前文件夹下所有文件和子文件夹
-                DeleteFileHelper.DeleteFilesToRecycleBin(cleanList);
-                return true;
+                // 只把当前目录下的文件和子目录加入删除队列，保留下载根目录，
+                // 避免清理后原有的下载目录设置指向一个已被移走的路径。
+                return DeleteFileHelper.DeleteFilesToRecycleBin(new(Directory.GetFileSystemEntries(folder)));
             }
             catch (Exception e)
             {
@@ -54,7 +47,7 @@ namespace GetStoreApp.Helpers.Root
             {
                 HashAlgorithmProvider hashAlgorithmProvider = HashAlgorithmProvider.OpenAlgorithm(HashAlgorithmNames.Sha256);
                 CryptographicHash cryptographicHash = hashAlgorithmProvider.CreateHash();
-                IRandomAccessStream randomAccessStream = await FileRandomAccessStream.OpenAsync(filePath, FileAccessMode.Read);
+                using IRandomAccessStream randomAccessStream = await FileRandomAccessStream.OpenAsync(filePath, FileAccessMode.Read);
                 const int bufferSize = 1024 * 64;
                 while (true)
                 {
@@ -66,7 +59,6 @@ namespace GetStoreApp.Helpers.Root
                     }
                     cryptographicHash.Append(buffer);
                 }
-                randomAccessStream.Dispose();
                 return Convert.ToHexString(cryptographicHash.GetValueAndReset().ToArray());
             }
             catch (Exception e)

@@ -8,6 +8,8 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices.Marshalling;
 using System.Threading;
+using System.Threading.Tasks;
+using System.Diagnostics;
 using Windows.Foundation.Diagnostics;
 
 namespace GetStoreApp.Services.Download
@@ -29,7 +31,7 @@ namespace GetStoreApp.Services.Download
 
         internal static bool IsDownloadingPageInitialized { get; set; }
 
-        internal static SemaphoreSlim DownloadSchedulerSemaphoreSlim { get; private set; } = new(1, 1);
+        internal static SemaphoreSlim DownloadSchedulerSemaphoreSlim { get; } = new(1, 1);
 
         internal static List<DownloadScheduler> DownloadSchedulerList { get; } = [];
 
@@ -55,6 +57,8 @@ namespace GetStoreApp.Services.Download
                         if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
                         {
                             downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
+                            downloadSchedulerItem.DownloadSpeed = 0;
+                            downloadSchedulerItem.LastProgressTimestamp = Stopwatch.GetTimestamp();
                             DownloadProgress?.Invoke(new()
                             {
                                 DownloadID = downloadSchedulerItem.DownloadID,
@@ -81,6 +85,7 @@ namespace GetStoreApp.Services.Download
                         DownloadSpeed = downloadProgress.DownloadSpeed,
                     };
 
+                    downloadScheduler.LastProgressTimestamp = Stopwatch.GetTimestamp();
                     DownloadSchedulerList.Add(downloadScheduler);
 
                     downloadSchedulerLock.Enter();
@@ -130,7 +135,14 @@ namespace GetStoreApp.Services.Download
                         if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
                         {
                             downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            downloadSchedulerItem.DownloadSpeed = downloadProgress.CompletedSize - downloadSchedulerItem.CompletedSize;
+                            // Aria2 直接上报每秒字节数。其他引擎用两次采样的字节增量除以实际秒数，
+                            // 必须在覆盖上次进度之前计算，并过滤重复采样或字节数回退产生的无效速度。
+                            long now = Stopwatch.GetTimestamp();
+                            double seconds = Stopwatch.GetElapsedTime(downloadSchedulerItem.LastProgressTimestamp, now).TotalSeconds;
+                            downloadSchedulerItem.DownloadSpeed = doEngineMode == DownloadOptionsService.DoEngineModeCollection[2]
+                                ? downloadProgress.DownloadSpeed
+                                : seconds > 0 ? Math.Max(0, downloadProgress.CompletedSize - downloadSchedulerItem.CompletedSize) / seconds : 0;
+                            downloadSchedulerItem.LastProgressTimestamp = now;
                             downloadSchedulerItem.CompletedSize = downloadProgress.CompletedSize;
                             downloadSchedulerItem.TotalSize = downloadProgress.TotalSize;
                             DownloadProgress?.Invoke(new()
@@ -168,6 +180,8 @@ namespace GetStoreApp.Services.Download
                         if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
                         {
                             downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
+                            downloadSchedulerItem.DownloadSpeed = 0;
+                            downloadSchedulerItem.LastProgressTimestamp = Stopwatch.GetTimestamp();
                             DownloadProgress?.Invoke(new()
                             {
                                 DownloadID = downloadSchedulerItem.DownloadID,
@@ -203,8 +217,12 @@ namespace GetStoreApp.Services.Download
                         if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
                         {
                             downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            downloadSchedulerItem.CompletedSize = 1;
-                            downloadProgress.TotalSize = 1;
+                            downloadSchedulerItem.DownloadSpeed = 0;
+                            if (downloadProgress.TotalSize > 0)
+                            {
+                                downloadSchedulerItem.TotalSize = downloadProgress.TotalSize;
+                                downloadSchedulerItem.CompletedSize = downloadProgress.CompletedSize;
+                            }
                             DownloadProgress?.Invoke(new()
                             {
                                 DownloadID = downloadSchedulerItem.DownloadID,
@@ -272,7 +290,13 @@ namespace GetStoreApp.Services.Download
                         if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
                         {
                             downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            downloadSchedulerItem.DownloadSpeed = downloadProgress.CompletedSize - downloadSchedulerItem.CompletedSize;
+                            // 完成回调可能紧跟最后一次进度通知，间隔为零时不能做除法。
+                            long now = Stopwatch.GetTimestamp();
+                            double seconds = Stopwatch.GetElapsedTime(downloadSchedulerItem.LastProgressTimestamp, now).TotalSeconds;
+                            downloadSchedulerItem.DownloadSpeed = doEngineMode == DownloadOptionsService.DoEngineModeCollection[2]
+                                ? downloadProgress.DownloadSpeed
+                                : seconds > 0 ? Math.Max(0, downloadProgress.CompletedSize - downloadSchedulerItem.CompletedSize) / seconds : 0;
+                            downloadSchedulerItem.LastProgressTimestamp = now;
                             downloadSchedulerItem.CompletedSize = downloadProgress.CompletedSize;
                             downloadSchedulerItem.TotalSize = downloadProgress.TotalSize;
                             DownloadProgress?.Invoke(new()
@@ -327,6 +351,8 @@ namespace GetStoreApp.Services.Download
                         if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
                         {
                             downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
+                            downloadSchedulerItem.DownloadSpeed = 0;
+                            downloadSchedulerItem.LastProgressTimestamp = Stopwatch.GetTimestamp();
                             DownloadProgress?.Invoke(new()
                             {
                                 DownloadID = downloadSchedulerItem.DownloadID,
@@ -381,7 +407,11 @@ namespace GetStoreApp.Services.Download
                 badgeCount = count;
             }
 
-            if (DownloadSchedulerList.Count is 0 && needNotification)
+            if (count is 0 && !needNotification)
+            {
+                hasDownloadFailed = false;
+            }
+            if (count is 0 && needNotification)
             {
                 // 显示下载失败通知
                 if (hasDownloadFailed)
@@ -440,7 +470,6 @@ namespace GetStoreApp.Services.Download
                 }
                 else if (string.Equals(doEngineMode, DownloadOptionsService.DoEngineModeCollection[1]))
                 {
-                    BitsService.Initialize();
                     BitsService.DownloadProgress += OnDownloadProgress;
                 }
                 else if (string.Equals(doEngineMode, DownloadOptionsService.DoEngineModeCollection[2]))
@@ -461,8 +490,7 @@ namespace GetStoreApp.Services.Download
             {
                 isInitialized = false;
 
-                DownloadSchedulerSemaphoreSlim?.Dispose();
-                DownloadSchedulerSemaphoreSlim = null;
+                // 仍可能有回调正在退出临界区，保留进程级信号量。
 
                 // 注销下载服务
                 try
@@ -493,25 +521,26 @@ namespace GetStoreApp.Services.Download
         /// <summary>
         /// 创建下载任务
         /// </summary>
-        internal static void CreateDownload(string fileLink, string filePath)
+        internal static Task<bool> CreateDownloadAsync(string fileLink, string filePath)
         {
-            if (string.IsNullOrEmpty(fileLink) || string.IsNullOrEmpty(filePath))
+            if (!isInitialized || string.IsNullOrEmpty(fileLink) || string.IsNullOrEmpty(filePath))
             {
-                return;
+                return Task.FromResult(false);
             }
 
-            if (string.Equals(doEngineMode, DownloadOptionsService.DoEngineModeCollection[0]))
+            if (doEngineMode == DownloadOptionsService.DoEngineModeCollection[0])
             {
-                DeliveryOptimizationService.CreateDownload(fileLink, filePath);
+                return DeliveryOptimizationService.CreateDownloadAsync(fileLink, filePath);
             }
-            else if (string.Equals(doEngineMode, DownloadOptionsService.DoEngineModeCollection[1]))
+            if (doEngineMode == DownloadOptionsService.DoEngineModeCollection[1])
             {
-                BitsService.CreateDownload(fileLink, filePath);
+                return BitsService.CreateDownloadAsync(fileLink, filePath);
             }
-            else if (string.Equals(doEngineMode, DownloadOptionsService.DoEngineModeCollection[2]))
+            if (doEngineMode == DownloadOptionsService.DoEngineModeCollection[2])
             {
-                Aria2Service.CreateDownload(fileLink, filePath);
+                return Aria2Service.CreateDownloadAsync(fileLink, filePath);
             }
+            return Task.FromResult(false);
         }
 
         /// <summary>

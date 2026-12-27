@@ -47,6 +47,12 @@ namespace GetStoreApp.Services.Root
                         if (windowPlacementRootObject.TryGetValue("Monitor", out IJsonValue monitorJsonValue) && monitorJsonValue.ValueType is JsonValueType.Array)
                         {
                             JsonArray monitorArray = monitorJsonValue.GetArray();
+                            // 未取得当前布局或显示器数量已经改变时，旧坐标可能落在屏幕外，交给窗口执行默认定位。
+                            if (monitorInfoList.Count is 0 || monitorArray.Count != monitorInfoList.Count)
+                            {
+                                return null;
+                            }
+
                             for (uint index = 0; index < monitorArray.Count; index++)
                             {
                                 JsonObject monitorObject = monitorArray.GetObjectAt(index);
@@ -55,14 +61,20 @@ namespace GetStoreApp.Services.Root
                                 int right = monitorObject.TryGetValue("right", out IJsonValue rightJsonValue) && rightJsonValue.ValueType is JsonValueType.Number ? Convert.ToInt32(rightJsonValue.GetNumber()) : 0;
                                 int bottom = monitorObject.TryGetValue("bottom", out IJsonValue bottomJsonValue) && bottomJsonValue.ValueType is JsonValueType.Number ? Convert.ToInt32(bottomJsonValue.GetNumber()) : 0;
 
-                                foreach (RECT monitorInfo in monitorInfoList)
+                                // 显示器枚举顺序可能改变，每个矩形只匹配一次。
+                                int match = monitorInfoList.FindIndex(rect => rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom);
+                                if (match < 0)
                                 {
-                                    if (!Equals(monitorInfo.left, left) || !Equals(monitorInfo.top, top) || !Equals(monitorInfo.right, right) || !Equals(monitorInfo.bottom, bottom))
-                                    {
-                                        return null;
-                                    }
+                                    return null;
                                 }
+                                // 从本次比较的临时列表中移除已匹配项。这样，即使保存数据中有重复的矩形，
+                                // 也不能用同一台显示器满足两次匹配。
+                                monitorInfoList.RemoveAt(match);
                             }
+                        }
+                        else
+                        {
+                            return null;
                         }
 
                         // 读取窗口位置
@@ -94,13 +106,17 @@ namespace GetStoreApp.Services.Root
                             windowPlacement.rcNormalPosition.top = windowPlacementObject.TryGetValue("RcNormalPositionTop", out IJsonValue rcNormalPositionTopJsonValue) && rcNormalPositionTopJsonValue.ValueType is JsonValueType.Number ? Convert.ToInt32(rcNormalPositionTopJsonValue.GetNumber()) : 0;
                             windowPlacement.rcNormalPosition.right = windowPlacementObject.TryGetValue("RcNormalPositionRight", out IJsonValue rcNormalPositionRightJsonValue) && rcNormalPositionRightJsonValue.ValueType is JsonValueType.Number ? Convert.ToInt32(rcNormalPositionRightJsonValue.GetNumber()) : 0;
                             windowPlacement.rcNormalPosition.bottom = windowPlacementObject.TryGetValue("RcNormalPositionBottom", out IJsonValue rcNormalPositionBottomJsonValue) && rcNormalPositionBottomJsonValue.ValueType is JsonValueType.Number ? Convert.ToInt32(rcNormalPositionBottomJsonValue.GetNumber()) : 0;
-                            if (windowPlacement.showCmd is SHOWWINDOWCMD.SW_SHOWMINIMIZED && windowPlacement.flags is WINDOWPLACEMENTFLAGS.WPF_RESTORETOMAXIMIZED)
+                            if (windowPlacement.showCmd is SHOWWINDOWCMD.SW_SHOWMINIMIZED && (windowPlacement.flags & WINDOWPLACEMENTFLAGS.WPF_RESTORETOMAXIMIZED) is not 0)
                             {
                                 windowPlacement.showCmd = SHOWWINDOWCMD.SW_MAXIMIZE;
                             }
                             else if (windowPlacement.showCmd is not SHOWWINDOWCMD.SW_MAXIMIZE)
                             {
                                 windowPlacement.showCmd = SHOWWINDOWCMD.SW_NORMAL;
+                            }
+                            if (windowPlacement.rcNormalPosition.right <= windowPlacement.rcNormalPosition.left || windowPlacement.rcNormalPosition.bottom <= windowPlacement.rcNormalPosition.top)
+                            {
+                                return null;
                             }
                             return windowPlacement;
                         }
@@ -161,7 +177,8 @@ namespace GetStoreApp.Services.Root
                         ["MinPositionX"] = JsonValue.CreateNumberValue(windowPlacement.ptMinPosition.X),
                         ["MinPositionY"] = JsonValue.CreateNumberValue(windowPlacement.ptMinPosition.Y),
                         ["MaxPositionX"] = JsonValue.CreateNumberValue(windowPlacement.ptMaxPosition.X),
-                        ["MaxPositionY"] = JsonValue.CreateNumberValue(windowPlacement.ptMinPosition.Y),
+                        // 最大化位置有独立的纵坐标。副屏在主屏上方时 Y 可能为负，需原样保存。
+                        ["MaxPositionY"] = JsonValue.CreateNumberValue(windowPlacement.ptMaxPosition.Y),
                         ["RcNormalPositionLeft"] = JsonValue.CreateNumberValue(windowPlacement.rcNormalPosition.left),
                         ["RcNormalPositionTop"] = JsonValue.CreateNumberValue(windowPlacement.rcNormalPosition.top),
                         ["RcNormalPositionBottom"] = JsonValue.CreateNumberValue(windowPlacement.rcNormalPosition.bottom),
@@ -190,8 +207,7 @@ namespace GetStoreApp.Services.Root
                 return 1;
             }
 
-            User32Library.EnumDisplayMonitors(nint.Zero, nint.Zero, MonitorEnumProc, 0);
-            return monitorList;
+            return User32Library.EnumDisplayMonitors(nint.Zero, nint.Zero, MonitorEnumProc, 0) ? monitorList : [];
         }
     }
 }

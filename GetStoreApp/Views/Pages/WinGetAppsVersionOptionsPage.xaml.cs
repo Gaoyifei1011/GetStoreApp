@@ -5,7 +5,6 @@ using GetStoreApp.Models;
 using GetStoreApp.Services.Root;
 using GetStoreApp.Services.Settings;
 using GetStoreApp.Views.Dialogs;
-using GetStoreApp.Views.NotificationTips;
 using GetStoreApp.Views.Windows;
 using GetStoreApp.WindowsAPI.PInvoke.Shell32;
 using GetStoreApp.WindowsAPI.PInvoke.User32;
@@ -412,6 +411,8 @@ namespace GetStoreApp.Views.Pages
         [DynamicWindowsRuntimeCast(typeof(PackageInstallScope)), DynamicWindowsRuntimeCast(typeof(ProcessorArchitecture))]
         private async void OnDownloadClicked(object sender, RoutedEventArgs args)
         {
+            // 把用户最终选择的下载目录同步给任务记录，确保打开目录时与实际下载位置一致。
+            PackageOperation.PackagePath = PackageDownloadPath;
             PackageOperation.DownloadOptions = await CreateDownloadOptionsAsync(AllowHashMismatch, (ProcessorArchitecture)PackageArchitecture.SelectedValue, PackageDownloadPath, PackageOperation.PackageVersionId, (PackageInstallScope)PackageInstallScope.SelectedValue);
             WinGetAppsVersionDialog.Hide();
             await WinGetPage.AddTaskAsync(PackageOperation);
@@ -427,7 +428,7 @@ namespace GetStoreApp.Views.Pages
             if (!string.IsNullOrEmpty(downloadArguments))
             {
                 bool copyResult = CopyPasteHelper.CopyTextToClipBoard(downloadArguments);
-                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard,copyResult));
+                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
             }
         }
 
@@ -560,7 +561,7 @@ namespace GetStoreApp.Views.Pages
             if (!string.IsNullOrEmpty(installArguments))
             {
                 bool copyResult = CopyPasteHelper.CopyTextToClipBoard(installArguments);
-                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard,copyResult));
+                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
             }
         }
 
@@ -715,11 +716,11 @@ namespace GetStoreApp.Views.Pages
         [DynamicWindowsRuntimeCast(typeof(PackageRepairMode)), DynamicWindowsRuntimeCast(typeof(PackageRepairScope))]
         private async void OnCopyRepairTextClicked(object sender, RoutedEventArgs args)
         {
-            string repairArguments = await GenerateRepairArgumentsAsync(true, PackageOperation.AppID, ForceInstall, AllowHashMismatch, (PackageRepairMode)PackageRepairMode.SelectedValue, PackageInstallPath, (PackageRepairScope)PackageRepairMode.SelectedValue, PackageOperation.AppVersion);
+            string repairArguments = await GenerateRepairArgumentsAsync(true, PackageOperation.AppID, ForceInstall, AllowHashMismatch, (PackageRepairMode)PackageRepairMode.SelectedValue, (PackageRepairScope)PackageRepairScope.SelectedValue, PackageOperation.AppVersion);
             if (!string.IsNullOrEmpty(repairArguments))
             {
                 bool copyResult = CopyPasteHelper.CopyTextToClipBoard(repairArguments);
-                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard,copyResult));
+                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
             }
         }
 
@@ -729,7 +730,7 @@ namespace GetStoreApp.Views.Pages
         [DynamicWindowsRuntimeCast(typeof(PackageRepairMode)), DynamicWindowsRuntimeCast(typeof(PackageRepairScope))]
         private async void OnRepairWithCmdClicked(object sender, RoutedEventArgs args)
         {
-            string repairArguments = await GenerateRepairArgumentsAsync(false, PackageOperation.AppID, ForceInstall, AllowHashMismatch, (PackageRepairMode)PackageRepairMode.SelectedValue, PackageInstallPath, (PackageRepairScope)PackageRepairMode.SelectedValue, PackageOperation.AppVersion);
+            string repairArguments = await GenerateRepairArgumentsAsync(false, PackageOperation.AppID, ForceInstall, AllowHashMismatch, (PackageRepairMode)PackageRepairMode.SelectedValue, (PackageRepairScope)PackageRepairScope.SelectedValue, PackageOperation.AppVersion);
             if (!string.IsNullOrEmpty(repairArguments))
             {
                 RunWinGetCommand(repairArguments);
@@ -781,7 +782,7 @@ namespace GetStoreApp.Views.Pages
             if (!string.IsNullOrEmpty(upgradeArguments))
             {
                 bool copyResult = CopyPasteHelper.CopyTextToClipBoard(upgradeArguments);
-                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard,copyResult));
+                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
             }
         }
 
@@ -1050,7 +1051,7 @@ namespace GetStoreApp.Views.Pages
         /// <summary>
         /// 生成修复参数
         /// </summary>
-        private async Task<string> GenerateRepairArgumentsAsync(bool hasProcessName, string appId, bool forceInstall, bool allowHashMismatch, PackageRepairMode packageRepairMode, string packageInstallPath, PackageRepairScope packageRepairScope, string version)
+        private async Task<string> GenerateRepairArgumentsAsync(bool hasProcessName, string appId, bool forceInstall, bool allowHashMismatch, PackageRepairMode packageRepairMode, PackageRepairScope packageRepairScope, string version)
         {
             return await Task.Run(() =>
             {
@@ -1078,6 +1079,7 @@ namespace GetStoreApp.Views.Pages
                     argsList.Add("--interactive");
                 }
 
+                // 修复与安装分别保存作用域。生成修复命令时使用修复页的选择，Any 时不额外指定范围。
                 if (packageRepairScope is Microsoft.Management.Deployment.PackageRepairScope.User)
                 {
                     argsList.Add("--scope");

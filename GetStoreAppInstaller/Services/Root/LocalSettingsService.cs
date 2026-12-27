@@ -14,7 +14,9 @@ namespace GetStoreAppInstaller.Services.Root
         /// </summary>
         internal static T ReadSetting<T>(string key)
         {
-            return localSettingsContainer.Values.TryGetValue(key, out object value) ? (T)value : default;
+            // 首次启动可能没有这个键，升级后旧值的类型也可能改变。只接受与 T 兼容的值，
+            // 其余情况交给各设置项的初始化逻辑处理，避免在启动时直接强制转换。
+            return localSettingsContainer.Values.TryGetValue(key, out object value) && value is T setting ? setting : default;
         }
     }
 }

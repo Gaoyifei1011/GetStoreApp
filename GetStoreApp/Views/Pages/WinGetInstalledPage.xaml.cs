@@ -437,7 +437,8 @@ namespace GetStoreApp.Views.Pages
 
                 try
                 {
-                    if (result && uninstallResult.Status is UninstallResultStatus.Ok)
+                    // 异步请求返回后还要检查卸载结果。取消、空结果和失败状态都不能按成功处理。
+                    if (result && !isCanceled && uninstallResult?.Status is UninstallResultStatus.Ok)
                     {
                         InstalledAppsList.Remove(installedApps);
                         InstalledAppsCollection.Remove(installedApps);
@@ -853,7 +854,9 @@ namespace GetStoreApp.Views.Pages
                                     {
                                         foreach (PackageOperationModel packageOperationItem in WinGetPageInstance.PackageOperationCollection)
                                         {
-                                            if (string.Equals(catalogPackage.InstalledVersion.Id, packageOperationItem.AppID) && string.Equals(catalogPackage.InstalledVersion.Version, packageOperationItem.AppVersion))
+                                            // 刷新列表时只恢复仍在执行的卸载任务。任务管理器会保留已结束的记录，
+                                            // 不能据此继续锁定操作按钮，否则失败后无法重试。
+                                            if (packageOperationItem.PackageOperationKind is PackageOperationKind.Uninstall && !WinGetPage.IsFinished(packageOperationItem) && string.Equals(catalogPackage.InstalledVersion.Id, packageOperationItem.AppID) && string.Equals(catalogPackage.InstalledVersion.Version, packageOperationItem.AppVersion))
                                             {
                                                 isUninstalling = true;
                                                 break;

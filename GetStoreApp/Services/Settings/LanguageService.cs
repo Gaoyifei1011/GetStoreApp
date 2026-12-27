@@ -41,6 +41,8 @@ namespace GetStoreApp.Services.Settings
         /// </summary>
         private static void InitializeLanguageList()
         {
+            // 语言列表为静态集合。重新初始化前先清除旧项，避免重复添加清单中的语言。
+            LanguageList.Clear();
             foreach (string appLanguage in AppLanguageList)
             {
                 CultureInfo culture = CultureInfo.GetCultureInfo(appLanguage);
@@ -54,7 +56,7 @@ namespace GetStoreApp.Services.Settings
         /// </summary>
         private static bool IsExistsInLanguageList(CultureInfo currentCulture, out KeyValuePair<string, string> language)
         {
-            if (currentCulture is null)
+            if (string.IsNullOrEmpty(currentCulture?.Name))
             {
                 language = default;
                 return false;
@@ -62,7 +64,8 @@ namespace GetStoreApp.Services.Settings
 
             foreach (KeyValuePair<string, string> languageItem in LanguageList)
             {
-                if (languageItem.Key.Contains(currentCulture.Name, StringComparison.OrdinalIgnoreCase))
+                // 匹配完整语言标签或以连字符分隔的子标签。只比较字符串前缀会误匹配其他语言。
+                if (string.Equals(languageItem.Key, currentCulture.Name, StringComparison.OrdinalIgnoreCase) || languageItem.Key.StartsWith(currentCulture.Name + "-", StringComparison.OrdinalIgnoreCase))
                 {
                     language = languageItem;
                     return true;
@@ -126,12 +129,18 @@ namespace GetStoreApp.Services.Settings
             }
             else
             {
-                CultureInfo savedCultureInfo = CultureInfo.GetCultureInfo(Convert.ToString(language));
+                // 用户可能保留着旧版本的语言设置。先在当前清单中查找，未找到时回退到默认语言。
+                KeyValuePair<string, string> languageKey = LanguageList.Find(item => string.Equals(item.Key, language, StringComparison.OrdinalIgnoreCase));
+                if (string.IsNullOrEmpty(languageKey.Key))
+                {
+                    languageKey = DefaultAppLanguage;
+                    SetLanguage(languageKey);
+                }
+                CultureInfo savedCultureInfo = CultureInfo.GetCultureInfo(languageKey.Key);
                 CultureInfo.DefaultThreadCurrentUICulture = savedCultureInfo;
                 FlowDirection = savedCultureInfo.TextInfo.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
                 User32Library.SetProcessDefaultLayout(Convert.ToUInt32(savedCultureInfo.TextInfo.IsRightToLeft));
-                KeyValuePair<string, string> languageKey = LanguageList.Find(item => Convert.ToString(language).Contains(item.Key, StringComparison.OrdinalIgnoreCase));
-                return string.IsNullOrEmpty(languageKey.Key) ? DefaultAppLanguage : languageKey;
+                return languageKey;
             }
         }
 

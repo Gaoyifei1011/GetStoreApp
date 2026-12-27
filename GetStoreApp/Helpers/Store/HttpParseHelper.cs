@@ -19,8 +19,9 @@ namespace GetStoreApp.Helpers.Store
         [GeneratedRegex("""<i>(.*?)<\/i>""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
         private static partial Regex CIDRegex { get; }
 
-        // <tr\sstyle=\\?"background-color:rgba\(\d{3},\s\d{3},\s\d{3},\s0.8\)\\?"><td\sstyle="text-align:\sleft;"><a\shref=\\?"(.*?)\\?"\srel=\\?"noreferrer\\?">(.*?)<\/a>\s{0,}<\/td>\s{0,}<\/td><td\salign=\\?"center\\?">.*?\sGMT<\/td><td\salign=\\?"center\\?">(.*?)<\/td><td\salign=\\?"center">(.*?)<\/td><\/tr>
-        [GeneratedRegex("""<tr\sstyle=\\?"background-color:rgba\(\d{3},\s\d{3},\s\d{3},\s0.8\)\\?"><td\sstyle="text-align:\sleft;"><a\shref=\\?"(.*?)\\?"\srel=\\?"noreferrer\\?">(.*?)<\/a>\s{0,}<\/td>\s{0,}<\/td><td\salign=\\?"center\\?">.*?\sGMT<\/td><td\salign=\\?"center\\?">(.*?)<\/td><td\salign=\\?"center">(.*?)<\/td><\/tr>""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
+        // 部分响应会在链接单元格后多写一个结束标签。用可选的非捕获组兼容两种结构，
+        // 避免改变后续提取链接、文件名、哈希和大小时使用的分组序号。
+        [GeneratedRegex("""<tr\sstyle=\\?"background-color:rgba\(\d{3},\s\d{3},\s\d{3},\s0\.8\)\\?"><td\sstyle="text-align:\sleft;"><a\shref=\\?"(.*?)\\?"\srel=\\?"noreferrer\\?">(.*?)<\/a>\s*<\/td>\s*(?:<\/td>\s*)?<td\salign=\\?"center\\?">.*?\sGMT<\/td><td\salign=\\?"center\\?">(.*?)<\/td><td\salign=\\?"center">(.*?)<\/td><\/tr>""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
         private static partial Regex PackagedAppRegex { get; }
 
         [GeneratedRegex("""<a href="([\s\S]*?)" rel="noreferrer">([\s\S]*?)<\/a><\/td><td align="center">([\s\S]*?)<\/td><\/tr>""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
@@ -31,12 +32,8 @@ namespace GetStoreApp.Helpers.Store
         /// </summary>
         internal static void InitializeParseData(HttpRequestData httpRequestData)
         {
-            if (httpRequestData is null)
-            {
-                return;
-            }
-
-            parseContent = httpRequestData.RequestContent;
+            // 解析器在多次请求间复用。空响应也要覆盖上次内容，否则失败后会显示旧链接。
+            parseContent = httpRequestData?.RequestContent ?? string.Empty;
         }
 
         /// <summary>
@@ -54,7 +51,7 @@ namespace GetStoreApp.Helpers.Store
             {
                 GroupCollection cidGroups = cidCollection[0].Groups;
 
-                if (cidGroups.Count > 0)
+                if (cidGroups.Count > 1)
                 {
                     return cidGroups[1].Value;
                 }

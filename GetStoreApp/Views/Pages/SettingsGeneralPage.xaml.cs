@@ -402,7 +402,7 @@ namespace GetStoreApp.Views.Pages
             try
             {
                 GlobalNotificationService.ApplicationExit -= OnApplicationExit;
-                uiSettings.ColorValuesChanged -= OnAdvancedEffectsEnabledChanged;
+                uiSettings.AdvancedEffectsEnabledChanged -= OnAdvancedEffectsEnabledChanged;
             }
             catch (Exception e)
             {

@@ -49,8 +49,10 @@ namespace GetStoreApp.Services.Download
             {
                 LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DownloadStorageService), nameof(Initialize), 1, e);
             }
-
-            DownloadStorageSemaphoreSlim?.Release();
+            finally
+            {
+                DownloadStorageSemaphoreSlim.Release();
+            }
         }
 
         /// <summary>
@@ -78,17 +80,24 @@ namespace GetStoreApp.Services.Download
                 compositeValue[FilePath] = downloadScheduler.FilePath;
                 compositeValue[FileSize] = downloadScheduler.TotalSize;
 
-                if (downloadStorageContainer.Values.TryAdd(downloadScheduler.DownloadKey, compositeValue))
+                // 重新下载同一文件时可能复用原存储键。先完成写入，再按删除旧项、添加新项的
+                // 顺序通知界面，避免出现两个相同的条目或写入失败后丢失原条目。
+                bool replacing = downloadStorageContainer.Values.ContainsKey(downloadScheduler.DownloadKey);
+                downloadStorageContainer.Values[downloadScheduler.DownloadKey] = compositeValue;
+                if (replacing)
                 {
-                    StorageDataAdded?.Invoke(downloadScheduler);
+                    StorageDataDeleted?.Invoke(downloadScheduler.DownloadKey);
                 }
+                StorageDataAdded?.Invoke(downloadScheduler);
             }
             catch (Exception e)
             {
                 LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DownloadStorageService), nameof(AddDownloadData), 1, e);
             }
-
-            DownloadStorageSemaphoreSlim?.Release();
+            finally
+            {
+                DownloadStorageSemaphoreSlim.Release();
+            }
         }
 
         /// <summary>
@@ -114,8 +123,10 @@ namespace GetStoreApp.Services.Download
             {
                 LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DownloadStorageService), nameof(DeleteDownloadData), 1, e);
             }
-
-            DownloadStorageSemaphoreSlim?.Release();
+            finally
+            {
+                DownloadStorageSemaphoreSlim.Release();
+            }
         }
 
         /// <summary>
@@ -179,8 +190,10 @@ namespace GetStoreApp.Services.Download
             {
                 LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DownloadStorageService), nameof(ClearDownloadData), 1, e);
             }
-
-            DownloadStorageSemaphoreSlim?.Release();
+            finally
+            {
+                DownloadStorageSemaphoreSlim.Release();
+            }
             return result;
         }
     }

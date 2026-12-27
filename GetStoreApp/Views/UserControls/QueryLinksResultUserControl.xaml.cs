@@ -41,6 +41,7 @@ namespace GetStoreApp.Views.UserControls
         private readonly string QueriedAppPublisherString = ResourceService.GetLocalized("QueryLinksResult/QueriedAppPublisher");
         private readonly string QueryLinksResultCountInfoString = ResourceService.GetLocalized("QueryLinksResult/QueryLinksResultCountInfo");
         private readonly Lock queryLinksResultLock = new();
+        private readonly SemaphoreSlim createDownloadTaskSemaphoreSlim = new(1, 1);
         private bool isInitialized;
         private StorePage storePage;
 
@@ -132,7 +133,7 @@ namespace GetStoreApp.Views.UserControls
 
                 if (!string.IsNullOrEmpty(downloadFolder))
                 {
-                    bool isDownloadSuccessfully = await CreateDownloadTaskAsync(queryLinksResult.FileName, queryLinksResult.FileLink, downloadFolder);
+                    bool isDownloadSuccessfully = await CreateDownloadTaskAsync(downloadFolder, [queryLinksResult]);
 
                     // 显示下载任务创建状态消息
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.DownloadCreate, isDownloadSuccessfully));
@@ -394,7 +395,7 @@ namespace GetStoreApp.Views.UserControls
                 }
 
                 // 内容为空时显示空提示对话框
-                if (selectedQueryLinksResultCollection is null && selectedQueryLinksResultCollection.Count is 0)
+                if (selectedQueryLinksResultCollection is null || selectedQueryLinksResultCollection.Count is 0)
                 {
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.SelectEmpty));
                     return;
@@ -487,64 +488,6 @@ namespace GetStoreApp.Views.UserControls
         }
 
         /// <summary>
-        /// 创建下载任务
-        /// </summary>
-        private async Task<bool> CreateDownloadTaskAsync(string fileName, string fileLink, string downloadFolder)
-        {
-            return await Task.Run(() =>
-            {
-                bool isDownloadSuccessfully = false;
-                List<DownloadScheduler> downloadSchedulerList = [];
-                DownloadSchedulerService.DownloadSchedulerSemaphoreSlim?.Wait();
-
-                try
-                {
-                    downloadSchedulerList.AddRange(DownloadSchedulerService.DownloadSchedulerList);
-
-                    if (!DownloadSchedulerService.IsDownloadingPageInitialized)
-                    {
-                        downloadSchedulerList.AddRange(DownloadSchedulerService.DownloadFailedList);
-                    }
-
-                    downloadSchedulerList.AddRange(DownloadStorageService.GetDownloadDataCollection());
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(QueryLinksResultUserControl), nameof(CreateDownloadTaskAsync), 1, e);
-                }
-                finally
-                {
-                    DownloadSchedulerService.DownloadSchedulerSemaphoreSlim?.Release();
-                }
-
-                string downloadFilePath = Path.Combine(downloadFolder, fileName);
-
-                try
-                {
-                    // 检查下载目录是否存在
-                    if (!Directory.Exists(downloadFolder))
-                    {
-                        Directory.CreateDirectory(downloadFolder);
-                    }
-
-                    // 检查是否已有重复文件，如果有，保存文件名重复，追加(1)(2)......
-                    if (File.Exists(downloadFilePath))
-                    {
-                        downloadFilePath = RenameDuplicatedFile(downloadFilePath);
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(QueryLinksResultUserControl), nameof(CreateDownloadTaskAsync), 2, e);
-                }
-
-                DownloadSchedulerService.CreateDownload(fileLink, downloadFilePath);
-                isDownloadSuccessfully = true;
-                return isDownloadSuccessfully;
-            });
-        }
-
-        /// <summary>
         /// 获取选中项目的信息内容
         /// </summary>
         private static async Task<string> GetQueryLinksResultCopyStringAsync(ReadOnlyCollection<QueryLinksResultModel> selectedQueryLinksResultCollection)
@@ -597,9 +540,6 @@ namespace GetStoreApp.Views.UserControls
             return downloadFolder;
         }
 
-        /// <summary>
-        /// 创建下载任务
-        /// </summary>
         private async Task<bool> CreateDownloadTaskAsync(string downloadFolder, ReadOnlyCollection<QueryLinksResultModel> queryLinksResultCollection)
         {
             if (string.IsNullOrEmpty(downloadFolder) || queryLinksResultCollection is null || queryLinksResultCollection.Count is 0)
@@ -607,43 +547,62 @@ namespace GetStoreApp.Views.UserControls
                 return default;
             }
 
-            return await Task.Run(() =>
+            await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+            // 让多个提交请求依次进行文件名检查和任务创建，避免它们同时看到同一个空闲文件名。
+            await createDownloadTaskSemaphoreSlim.WaitAsync().ConfigureAwait(false);
+            try
             {
-                bool isDownloadSuccessfully = false;
-
-                foreach (QueryLinksResultModel queryLinksResultItem in queryLinksResultCollection)
+                // 下载任务入队后，文件可能尚未在磁盘上创建。先复制活动任务的路径，
+                // 随后释放调度器信号量，避免等待引擎时阻塞进度回调。
+                HashSet<string> reservedPaths = new(StringComparer.OrdinalIgnoreCase);
+                await DownloadSchedulerService.DownloadSchedulerSemaphoreSlim.WaitAsync().ConfigureAwait(false);
+                try
                 {
-                    string downloadFilePath = Path.Combine(downloadFolder, queryLinksResultItem.FileName);
+                    foreach (DownloadScheduler active in DownloadSchedulerService.DownloadSchedulerList)
+                    {
+                        reservedPaths.Add(active.FilePath);
+                    }
+                }
+                finally
+                {
+                    DownloadSchedulerService.DownloadSchedulerSemaphoreSlim.Release();
+                }
 
+                bool allSubmitted = true;
+                foreach (QueryLinksResultModel queryLInksResultItem in queryLinksResultCollection)
+                {
                     try
                     {
-                        // 检查下载目录是否存在
-                        if (!Directory.Exists(downloadFolder))
+                        if (string.IsNullOrWhiteSpace(queryLInksResultItem.FileLink) || string.IsNullOrWhiteSpace(queryLInksResultItem.FileName) || queryLInksResultItem.FileName is "." or ".." || queryLInksResultItem.FileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                         {
-                            Directory.CreateDirectory(downloadFolder);
+                            allSubmitted = false;
+                            continue;
                         }
-
-                        // 检查是否已有重复文件，如果有，保存文件名重复，追加(1)(2)......
-                        if (File.Exists(downloadFilePath))
+                        Directory.CreateDirectory(downloadFolder);
+                        string path = RenameDuplicatedFile(Path.Combine(downloadFolder, queryLInksResultItem.FileName), reservedPaths);
+                        if (await DownloadSchedulerService.CreateDownloadAsync(queryLInksResultItem.FileLink, path).ConfigureAwait(false))
                         {
-                            downloadFilePath = RenameDuplicatedFile(downloadFilePath);
+                            // 同一批的下一项也要避开刚刚提交的路径，无需等待引擎创建文件或发送首个进度通知。
+                            reservedPaths.Add(path);
+                        }
+                        else
+                        {
+                            allSubmitted = false;
                         }
                     }
                     catch (Exception e)
                     {
-                        LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(QueryLinksResultUserControl), nameof(CreateDownloadTaskAsync), 2, e);
-                        continue;
-                    }
-
-                    DownloadSchedulerService.CreateDownload(queryLinksResultItem.FileLink, downloadFilePath);
-
-                    if (!isDownloadSuccessfully)
-                    {
-                        isDownloadSuccessfully = true;
+                        allSubmitted = false;
+                        LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(QueryLinksResultUserControl), nameof(CreateDownloadTaskAsync), 1, e);
                     }
                 }
-                return isDownloadSuccessfully;
-            });
+                // 某项失败时继续提交剩余项。返回值表示整批是否全部入队，已接受的任务仍继续执行。
+                return allSubmitted;
+            }
+            finally
+            {
+                createDownloadTaskSemaphoreSlim.Release();
+            }
         }
 
         /// <summary>
@@ -774,7 +733,7 @@ namespace GetStoreApp.Views.UserControls
         /// <summary>
         /// 重命名重复文件
         /// </summary>
-        private string RenameDuplicatedFile(string filePath)
+        private static string RenameDuplicatedFile(string filePath, HashSet<string> reservedPaths)
         {
             string directory = Path.GetDirectoryName(filePath);
             string filename = Path.GetFileNameWithoutExtension(filePath);
@@ -782,7 +741,7 @@ namespace GetStoreApp.Views.UserControls
             int counter = 1;
             string newFilename = string.Format("{0}{1}", filename, extension);
             string newFullPath = Path.Combine(directory, newFilename);
-            while (File.Exists(newFullPath))
+            while (File.Exists(newFullPath) || Directory.Exists(newFullPath) || reservedPaths.Contains(newFullPath))
             {
                 newFilename = string.Format("{0}({1}){2}", filename, counter, extension);
                 newFullPath = Path.Combine(directory, newFilename);

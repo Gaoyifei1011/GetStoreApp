@@ -31,7 +31,20 @@ namespace GetStoreApp.Services.Root
                 return;
             }
 
-            string notificationArgs = new WwwFormUrlDecoder(content).GetFirstValueByName("action");
+            // 按参数名读取已解码的操作值，通知中还可能含有其他参数，不能依赖参数顺序。
+            string notificationArgs = null;
+            foreach (IWwwFormUrlDecoderEntry entry in new WwwFormUrlDecoder(content))
+            {
+                if (entry.Name is "action")
+                {
+                    notificationArgs = entry.Value;
+                    break;
+                }
+            }
+            if (string.IsNullOrEmpty(notificationArgs))
+            {
+                return;
+            }
 
             if (notificationArgs is "CheckNetWorkConnection")
             {
@@ -41,9 +54,10 @@ namespace GetStoreApp.Services.Root
                     Environment.Exit(Environment.ExitCode);
                 }
             }
-            else if (notificationArgs.Contains("OpenDownloadFolder"))
+            else if (notificationArgs.StartsWith("OpenDownloadFolder:", StringComparison.Ordinal))
             {
-                string[] splitList = notificationArgs.Split(':');
+                // 只拆分操作名后的第一个冒号，保留 Windows 盘符中的冒号和后面的完整路径。
+                string[] splitList = notificationArgs.Split(':', 2);
                 if (splitList.Length > 1)
                 {
                     if (Directory.Exists(splitList[1]))

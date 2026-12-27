@@ -4,9 +4,8 @@ using GetStoreApp.WindowsAPI.PInvoke.Ole32;
 using GetStoreApp.WindowsAPI.PInvoke.Shell32;
 using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.Marshalling;
 using Windows.Foundation.Diagnostics;
 
 namespace GetStoreApp.Helpers.Root
@@ -17,89 +16,62 @@ namespace GetStoreApp.Helpers.Root
     internal static class DeleteFileHelper
     {
         private static readonly Guid CLSID_FileOperation = new("3AD05575-8857-4850-9277-11B85BDB8E09");
-        private static IFileOperation fileOperation;
 
-        static DeleteFileHelper()
-        {
-            CreateFileOperation();
-        }
-
-        /// <summary>
-        /// 删除文件到回收站
-        /// </summary>
         internal static bool DeleteFileToRecycleBin(string filePath)
         {
-            bool deleteResult = false;
-
-            try
-            {
-                if (fileOperation is not null && !string.IsNullOrEmpty(filePath) && File.Exists(filePath))
-                {
-                    fileOperation.SetOperationFlags(FileOperationFlags.FOF_ALLOWUNDO);
-                    if (Shell32Library.SHCreateItemFromParsingName(filePath, nint.Zero, typeof(IShellItem).GUID, out IShellItem shellItem) is 0)
-                    {
-                        fileOperation.DeleteItem(shellItem, nint.Zero);
-                        deleteResult = fileOperation.PerformOperations() is 0 || fileOperation.GetAnyOperationsAborted(out bool isAborted) is 0 && !isAborted;
-                    }
-                }
-                else
-                {
-                    deleteResult = true;
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeleteFileHelper), nameof(DeleteFileToRecycleBin), 1, e);
-            }
-            return deleteResult;
+            return !string.IsNullOrWhiteSpace(filePath) && DeleteFilesToRecycleBin([filePath]);
         }
 
-        /// <summary>
-        /// 删除多个文件到回收站
-        /// </summary>
-        internal static bool DeleteFilesToRecycleBin(IReadOnlyList<string> filePathList)
+        internal static bool DeleteFilesToRecycleBin(ReadOnlyCollection<string> filePathCollection)
         {
-            bool deleteResult = false;
+            if (filePathCollection is null || filePathCollection.Count is 0)
+            {
+                return true;
+            }
 
             try
             {
-                if (fileOperation is not null)
+                // 每次操作独立排队。上一次失败的待删除项不能混入下一次操作。
+                int result = Ole32Library.CoCreateInstance(CLSID_FileOperation, nint.Zero, CLSCTX.CLSCTX_INPROC_SERVER, typeof(IFileOperation).GUID, out nint ppv);
+                if (result < 0 || ppv == nint.Zero)
                 {
-                    if (filePathList is not null && filePathList.Count > 0)
+                    return false;
+                }
+
+                // 每次请求都使用单独的删除队列。若某个路径无法加入队列，本批次就不执行，
+                // 已排队的项目也不会在下次删除其他文件时被一并处理。
+                IFileOperation operation;
+                try
+                {
+                    operation = (IFileOperation)Program.StrategyBasedComWrappers.GetOrCreateObjectForComInstance(ppv, CreateObjectFlags.None);
+                }
+                finally
+                {
+                    Marshal.Release(ppv);
+                }
+
+                if (operation.SetOperationFlags(FileOperationFlags.FOF_ALLOWUNDO) < 0)
+                {
+                    return false;
+                }
+                foreach (string filePath in filePathCollection)
+                {
+                    if (string.IsNullOrWhiteSpace(filePath) ||
+                        Shell32Library.SHCreateItemFromParsingName(filePath, nint.Zero, typeof(IShellItem).GUID, out IShellItem item) < 0 ||
+                        item is null || operation.DeleteItem(item, nint.Zero) < 0)
                     {
-                        fileOperation.SetOperationFlags(FileOperationFlags.FOF_ALLOWUNDO);
-                        foreach (string filePath in filePathList)
-                        {
-                            if (Shell32Library.SHCreateItemFromParsingName(filePath, nint.Zero, typeof(IShellItem).GUID, out IShellItem shellItem) is 0)
-                            {
-                                fileOperation.DeleteItem(shellItem, nint.Zero);
-                            }
-                        }
-                        deleteResult = fileOperation.PerformOperations() is 0 || fileOperation.GetAnyOperationsAborted(out bool isAborted) is 0 && !isAborted;
-                    }
-                    else
-                    {
-                        deleteResult = true;
+                        return false;
                     }
                 }
+
+                // 用户取消操作时，PerformOperations 仍可能返回成功。只有操作完成且未取消，
+                // 调用方才可以按整批删除成功来更新列表。
+                return operation.PerformOperations() >= 0 && operation.GetAnyOperationsAborted(out bool aborted) >= 0 && !aborted;
             }
             catch (Exception e)
             {
                 LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(DeleteFileHelper), nameof(DeleteFilesToRecycleBin), 1, e);
-            }
-            return deleteResult;
-        }
-
-        /// <summary>
-        /// 创建对象
-        /// </summary>
-        private static void CreateFileOperation()
-        {
-            int result = Ole32Library.CoCreateInstance(CLSID_FileOperation, nint.Zero, CLSCTX.CLSCTX_INPROC_SERVER, typeof(IFileOperation).GUID, out nint ppv);
-
-            if (result is 0)
-            {
-                fileOperation = (IFileOperation)new StrategyBasedComWrappers().GetOrCreateObjectForComInstance(ppv, CreateObjectFlags.None);
+                return false;
             }
         }
     }

@@ -295,7 +295,7 @@ namespace GetStoreApp.Views.Windows
             args.Cancel = true;
 
             int count = 0;
-            DownloadSchedulerService.DownloadSchedulerSemaphoreSlim?.Wait();
+            await DownloadSchedulerService.DownloadSchedulerSemaphoreSlim.WaitAsync();
             try
             {
                 count = DownloadSchedulerService.DownloadSchedulerList.Count;
@@ -326,8 +326,11 @@ namespace GetStoreApp.Views.Windows
                     {
                         windowPlacement.length = sizeof(WINDOWPLACEMENT);
                     }
-                    User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement);
-                    WindowPlacementService.SaveWindowPlacement(nameof(MainWindow), windowPlacement);
+                    // 只有系统返回有效的窗口位置才覆盖上次记录。读取失败时保留原数据，避免保存空矩形。
+                    if (User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement))
+                    {
+                        WindowPlacementService.SaveWindowPlacement(nameof(MainWindow), windowPlacement);
+                    }
                     DownloadSchedulerService.TerminateDownload();
                     (Application.Current as MainApp).Dispose();
                 }
@@ -348,8 +351,10 @@ namespace GetStoreApp.Views.Windows
                 {
                     windowPlacement.length = sizeof(WINDOWPLACEMENT);
                 }
-                User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement);
-                WindowPlacementService.SaveWindowPlacement(nameof(MainWindow), windowPlacement);
+                if (User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement))
+                {
+                    WindowPlacementService.SaveWindowPlacement(nameof(MainWindow), windowPlacement);
+                }
                 (Application.Current as MainApp).Dispose();
             }
         }
@@ -469,19 +474,7 @@ namespace GetStoreApp.Views.Windows
         {
             if (sender.Key is global::Windows.System.VirtualKey.Back && sender.Modifiers is global::Windows.System.VirtualKeyModifiers.Menu)
             {
-                if (GetFrameContent() is AppManagerPage appManagerPage && appManagerPage.BreadcrumbBarCollection.Count is 2)
-                {
-                    appManagerPage.NavigateTo(appManagerPage.PageCollection[0], null, false);
-                }
-                else if (GetFrameContent() is SettingsPage settingsPage && settingsPage.BreadcrumbBarCollection.Count is 2)
-                {
-                    settingsPage.NavigateTo(settingsPage.PageCollection[0], null, false);
-                }
-                else
-                {
-                    NavigationFrom();
-                }
-                args.Handled = true;
+                args.Handled = TryGoBack();
             }
         }
 
@@ -490,18 +483,7 @@ namespace GetStoreApp.Views.Windows
         /// </summary>
         private void OnBackClicked(TitleBar sender, object args)
         {
-            if (GetFrameContent() is AppManagerPage appManagerPage && appManagerPage.BreadcrumbBarCollection.Count is 2)
-            {
-                appManagerPage.NavigateTo(appManagerPage.PageCollection[0], null, false);
-            }
-            else if (GetFrameContent() is SettingsPage settingsPage && settingsPage.BreadcrumbBarCollection.Count is 2)
-            {
-                settingsPage.NavigateTo(settingsPage.PageCollection[0], null, false);
-            }
-            else
-            {
-                NavigationFrom();
-            }
+            TryGoBack();
         }
 
         /// <summary>
@@ -584,7 +566,7 @@ namespace GetStoreApp.Views.Windows
                     SelectedItem = selectedNavigationViewItem;
                 }
 
-                IsBackEnabled = CanGoBack();
+                RefreshBackButton();
             }
             catch (Exception e)
             {
@@ -749,16 +731,19 @@ namespace GetStoreApp.Views.Windows
             try
             {
                 appWindow.Changed -= OnAppWindowChanged;
+                appWindow.Closing -= OnAppWindowClosing;
+                contentIsland.StateChanged -= OnStateChanged;
                 contentIsland.Environment.SettingChanged -= OnSettingChanged;
                 inputKeyboardSource.SystemKeyDown -= OnSystemKeyDown;
                 ThemeService.PropertyChanged -= OnServicePropertyChanged;
                 BackdropService.PropertyChanged -= OnServicePropertyChanged;
                 TopMostService.PropertyChanged -= OnServicePropertyChanged;
                 DesktopLaunchService.AppLaunchActivated -= OnAppLaunchActivated;
+                NetworkInformation.NetworkStatusChanged -= OnNetworkStatusChanged;
             }
             catch (Exception e)
             {
-                LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(WinGetUpgradePage), nameof(DismountWindowEvent), 1, e);
+                LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(MainWindow), nameof(DismountWindowEvent), 1, e);
             }
         }
 
@@ -835,14 +820,12 @@ namespace GetStoreApp.Views.Windows
             }
 
             WINDOWPLACEMENT? windowPlacement = WindowPlacementService.GetWindowPlacement(nameof(MainWindow));
-            if (windowPlacement.HasValue)
-            {
-                User32Library.SetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), windowPlacement.Value);
-            }
-            else
+            // 没有可用记录或系统拒绝恢复位置时，在当前显示器的工作区内居中。
+            // 工作区原点可能受任务栏或多屏布局影响，计算结果要加上工作区的 X 和 Y 偏移。
+            if (!windowPlacement.HasValue || !User32Library.SetWindowPlacement(Win32Interop.GetWindowFromWindowId(appWindow.Id), windowPlacement.Value))
             {
                 RectInt32 workArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-                appWindow.Move(new((workArea.Width - appWindow.Size.Width) / 2, (workArea.Height - appWindow.Size.Height) / 2));
+                appWindow.Move(new(workArea.X + (workArea.Width - appWindow.Size.Width) / 2, workArea.Y + (workArea.Height - appWindow.Size.Height) / 2));
             }
         }
 
@@ -986,12 +969,27 @@ namespace GetStoreApp.Views.Windows
         /// <summary>
         /// 页面向后导航
         /// </summary>
-        private void NavigationFrom()
+        private bool TryGoBack()
         {
-            if (WindowFrame.CanGoBack)
+            // 标题栏和快捷键共用这条返回路径。优先关闭当前页面的子页，避免直接跳过其父页。
+            // 外层也不能返回时返回 false，让调用方知道本次输入未被处理。
+            switch (GetFrameContent())
             {
-                WindowFrame.GoBack();
+                case AppManagerPage app when app.BreadcrumbBarCollection.Count > 1:
+                    app.NavigateTo(app.PageCollection[0], null, false);
+                    break;
+                case SettingsPage settings when settings.BreadcrumbBarCollection.Count > 1:
+                    settings.NavigateTo(settings.PageCollection[0], null, false);
+                    break;
+                default:
+                    if (!WindowFrame.CanGoBack)
+                    {
+                        return false;
+                    }
+                    WindowFrame.GoBack();
+                    break;
             }
+            return true;
         }
 
         /// <summary>
@@ -1005,9 +1003,11 @@ namespace GetStoreApp.Views.Windows
         /// <summary>
         /// 检查当前页面是否能向后导航
         /// </summary>
-        private bool CanGoBack()
+        internal void RefreshBackButton()
         {
-            return WindowFrame.CanGoBack;
+            // 与 TryGoBack 的可返回条件保持一致，尤其要覆盖直接启动到子页、外层没有历史的情况。
+            IsBackEnabled = WindowFrame.CanGoBack ||
+                GetFrameContent() is AppManagerPage { BreadcrumbBarCollection.Count: > 1 } or SettingsPage { BreadcrumbBarCollection.Count: > 1 };
         }
 
         /// <summary>
@@ -1194,7 +1194,7 @@ namespace GetStoreApp.Views.Windows
             // 从通知协议启动
             else if (appLaunchArguments.AppLaunchKind is AppLaunchKind.Protocol)
             {
-                if (appLaunchArguments.SubParameterList is null)
+                if (appLaunchArguments.SubParameterList.Count is 0)
                 {
                     if (!isFirstLaunch && appLaunchArguments.IsLaunched)
                     {

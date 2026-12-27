@@ -34,24 +34,30 @@ namespace GetStoreApp.Services.Download
         /// </summary>
         internal static void Initialize()
         {
-            if (backgroundCopyManager is null)
+            lock (bitsLock)
             {
-                Task.Factory.StartNew((param) =>
+                if (backgroundCopyManager is not null)
                 {
-                    try
+                    return;
+                }
+                try
+                {
+                    if (Ole32Library.CoCreateInstance(CLSID_BackgroundCopyManager, nint.Zero, CLSCTX.CLSCTX_LOCAL_SERVER, typeof(IBackgroundCopyManager).GUID, out nint ppv) is 0)
                     {
-                        int createResult = Ole32Library.CoCreateInstance(CLSID_BackgroundCopyManager, nint.Zero, CLSCTX.CLSCTX_LOCAL_SERVER, typeof(IBackgroundCopyManager).GUID, out nint ppv);
-
-                        if (createResult is 0)
+                        try
                         {
                             backgroundCopyManager = (IBackgroundCopyManager)Program.StrategyBasedComWrappers.GetOrCreateObjectForComInstance(ppv, CreateObjectFlags.None);
                         }
+                        finally
+                        {
+                            Marshal.Release(ppv);
+                        }
                     }
-                    catch (Exception e)
-                    {
-                        LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(Initialize), 1, e);
-                    }
-                }, null, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(Initialize), 1, e);
+                }
             }
         }
 
@@ -85,46 +91,46 @@ namespace GetStoreApp.Services.Download
         /// <summary>
         /// 使用下载链接创建下载
         /// </summary>
-        internal static void CreateDownload(string url, string saveFilePath)
+        internal static Task<bool> CreateDownloadAsync(string url, string saveFilePath)
         {
             if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(saveFilePath))
             {
-                return;
+                return Task.FromResult(false);
             }
 
-            Task.Factory.StartNew((param) =>
+            return Task.Run(() =>
             {
+                IBackgroundCopyJob downloadJob = null;
                 try
                 {
+                    Initialize();
                     if (backgroundCopyManager is null)
                     {
-                        return;
+                        return false;
                     }
 
-                    backgroundCopyManager.CreateJob(displayName, BG_JOB_TYPE.BG_JOB_TYPE_DOWNLOAD, out Guid downloadID, out IBackgroundCopyJob downloadJob);
-                    downloadJob.AddFile(url, saveFilePath);
-                    downloadJob.SetNotifyFlags(BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_FILE_RANGES_TRANSFERRED | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_ERROR | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_MODIFICATION);
+                    Marshal.ThrowExceptionForHR(backgroundCopyManager.CreateJob(displayName, BG_JOB_TYPE.BG_JOB_TYPE_DOWNLOAD, out Guid downloadID, out downloadJob));
+                    Marshal.ThrowExceptionForHR(downloadJob.AddFile(url, saveFilePath));
+                    // 显式订阅传输完成通知。仅靠进度变化无法确定最后一批数据已可提交。
+                    Marshal.ThrowExceptionForHR(downloadJob.SetNotifyFlags(BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_TRANSFERRED | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_ERROR | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_MODIFICATION));
                     BackgroundCopyCallback backgroundCopyCallback = new()
                     {
                         DownloadID = Convert.ToString(downloadID)
                     };
                     backgroundCopyCallback.StatusChanged += OnStatusChanged;
-                    downloadJob.SetNotifyInterface(Program.StrategyBasedComWrappers.GetOrCreateComInterfaceForObject(new UnknownWrapper(backgroundCopyCallback).WrappedObject, CreateComInterfaceFlags.None));
-                    downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
-
-                    bitsLock.Enter();
-
+                    nint callbackPointer = Program.StrategyBasedComWrappers.GetOrCreateComInterfaceForObject(backgroundCopyCallback, CreateComInterfaceFlags.None);
                     try
                     {
-                        BitsDict.TryAdd(backgroundCopyCallback.DownloadID, ValueTuple.Create(saveFilePath, downloadJob, backgroundCopyCallback));
-                    }
-                    catch (Exception e)
-                    {
-                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
+                        Marshal.ThrowExceptionForHR(downloadJob.SetNotifyInterface(callbackPointer));
                     }
                     finally
                     {
-                        bitsLock.Exit();
+                        Marshal.Release(callbackPointer);
+                    }
+
+                    lock (bitsLock)
+                    {
+                        BitsDict.Add(backgroundCopyCallback.DownloadID, (saveFilePath, downloadJob, backgroundCopyCallback));
                     }
 
                     DownloadProgress?.Invoke(new()
@@ -138,13 +144,20 @@ namespace GetStoreApp.Services.Download
                         TotalSize = 0,
                     });
 
-                    downloadJob.Resume();
+                    if (downloadJob.Resume() < 0)
+                    {
+                        OnStatusChanged(backgroundCopyCallback, downloadJob, BG_JOB_STATE.BG_JOB_STATE_ERROR);
+                        return false;
+                    }
+                    return true;
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(CreateDownload), 1, e);
+                    downloadJob?.Cancel();
+                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(CreateDownloadAsync), 1, e);
                 }
-            }, null, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
+                return false;
+            });
         }
 
         /// <summary>
@@ -292,107 +305,56 @@ namespace GetStoreApp.Services.Download
         /// </summary>
         private static void OnStatusChanged(BackgroundCopyCallback callback, IBackgroundCopyJob downloadJob, BG_JOB_STATE state)
         {
-            // 下载文件中
-            if (state is BG_JOB_STATE.BG_JOB_STATE_TRANSFERRING)
+            // 暂时性错误由 BITS 自动重试。此时保留作业及回调，避免把一次断网当成永久失败。
+            if (state is not (BG_JOB_STATE.BG_JOB_STATE_TRANSFERRING or BG_JOB_STATE.BG_JOB_STATE_TRANSFERRED or BG_JOB_STATE.BG_JOB_STATE_ERROR))
             {
-                downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
-
-                if (BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) downloadValue))
-                {
-                    DownloadProgress?.Invoke(new()
-                    {
-                        DownloadID = callback.DownloadID,
-                        DownloadProgressState = DownloadProgressState.Downloading,
-                        FileName = Path.GetFileName(downloadValue.saveFilePath),
-                        FilePath = downloadValue.saveFilePath,
-                        DownloadSpeed = 0,
-                        CompletedSize = progress.BytesTransferred,
-                        TotalSize = progress.BytesTotal,
-                    });
-                }
+                // 暂时性错误由 BITS 自动重试。
+                return;
             }
-            // 下载完成
-            else if (state is BG_JOB_STATE.BG_JOB_STATE_TRANSFERRED)
+            try
             {
+                bool terminal = state is not BG_JOB_STATE.BG_JOB_STATE_TRANSFERRING;
+                string path;
+                lock (bitsLock)
+                {
+                    if (!BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) job))
+                    {
+                        return;
+                    }
+                    path = job.saveFilePath;
+                    if (terminal)
+                    {
+                        BitsDict.Remove(callback.DownloadID);
+                        callback.StatusChanged -= OnStatusChanged;
+                    }
+                }
+
                 downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
-
-                try
+                DownloadProgressState progressState = DownloadProgressState.Downloading;
+                if (terminal)
                 {
-                    callback.StatusChanged -= OnStatusChanged;
-                    downloadJob.Complete();
-
-                    bitsLock.Enter();
-
-                    try
+                    // 传输结束后还需调用 Complete 提交文件。只有提交成功才通知调度器写入完成记录。
+                    bool completed = state is BG_JOB_STATE.BG_JOB_STATE_TRANSFERRED && downloadJob.Complete() is 0;
+                    if (!completed)
                     {
-                        if (BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) downloadValue))
-                        {
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = callback.DownloadID,
-                                DownloadProgressState = DownloadProgressState.Finished,
-                                FileName = Path.GetFileName(downloadValue.saveFilePath),
-                                FilePath = downloadValue.saveFilePath,
-                                DownloadSpeed = 0,
-                                CompletedSize = progress.BytesTransferred,
-                                TotalSize = progress.BytesTotal,
-                            });
-                        }
+                        downloadJob.Cancel();
                     }
-                    catch (Exception e)
-                    {
-                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                    }
-                    finally
-                    {
-                        bitsLock.Exit();
-                    }
+                    progressState = completed ? DownloadProgressState.Finished : DownloadProgressState.Failed;
                 }
-                catch (Exception e)
+
+                DownloadProgress?.Invoke(new()
                 {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(OnStatusChanged), 1, e);
-                }
+                    DownloadID = callback.DownloadID,
+                    DownloadProgressState = progressState,
+                    FileName = Path.GetFileName(path),
+                    FilePath = path,
+                    CompletedSize = progress.BytesTransferred,
+                    TotalSize = progress.BytesTotal == ulong.MaxValue ? 0 : progress.BytesTotal
+                });
             }
-            // 下载错误
-            else if (state is BG_JOB_STATE.BG_JOB_STATE_ERROR || state is BG_JOB_STATE.BG_JOB_STATE_TRANSIENT_ERROR)
+            catch (Exception e)
             {
-                downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
-
-                try
-                {
-                    callback.StatusChanged -= OnStatusChanged;
-
-                    bitsLock.Enter();
-
-                    try
-                    {
-                        if (BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) downloadValue))
-                        {
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = callback.DownloadID,
-                                DownloadProgressState = DownloadProgressState.Failed,
-                                FileName = Path.GetFileName(downloadValue.saveFilePath),
-                                FilePath = downloadValue.saveFilePath,
-                                DownloadSpeed = 0,
-                                CompletedSize = progress.BytesTransferred,
-                                TotalSize = progress.BytesTotal,
-                            });
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                    }
-                    finally
-                    {
-                        bitsLock.Exit();
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(OnStatusChanged), 2, e);
-                }
+                LogService.WriteLog(LoggingLevel.Error, nameof(GetStoreApp), nameof(BitsService), nameof(OnStatusChanged), 1, e);
             }
         }
     }

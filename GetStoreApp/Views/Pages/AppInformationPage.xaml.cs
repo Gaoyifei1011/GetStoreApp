@@ -50,7 +50,7 @@ namespace GetStoreApp.Views.Pages
         private readonly string PublisherIdString = ResourceService.GetLocalized("AppInformation/PublisherId");
         private readonly string ResourceIdString = ResourceService.GetLocalized("AppInformation/ResourceId");
         private readonly string SignatureKindString = ResourceService.GetLocalized("AppInformation/SignatureKind");
-        private readonly string VerifyIsOKString = ResourceService.GetLocalized("AppInformation/VerifyIsOK");
+        private readonly string VerifyIsOKString = ResourceService.GetLocalized("AppInformation/VerifyIsOk");
         private readonly string VersionString = ResourceService.GetLocalized("AppInformation/Version");
 
         #endregion 第一部分：常量、资源与状态字段

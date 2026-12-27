@@ -16,8 +16,9 @@ namespace GetStoreAppInstaller.WindowsAPI.PInvoke.SHCore
         /// <param name="riid">对要通过 ppv 检索的接口的 IID 的引用，通常IID_RandomAccessStream。</param>
         /// <param name="ppv">此方法成功返回时，包含指向 RandomAccessStream 的接口指针，该指针封装 riid 中请求的流。</param>
         /// <returns>如果此函数成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
+        /// <remarks>流转换函数按地址读取目标接口的 IID。in Guid 对应只读的 REFIID，输出接口另由 ppv 接收。</remarks>
         [LibraryImport(ShCore, EntryPoint = "CreateRandomAccessStreamOverStream", SetLastError = false), PreserveSig]
-        internal static partial int CreateRandomAccessStreamOverStream([MarshalAs(UnmanagedType.Interface)] IStream stream, BSOS_OPTIONS options, Guid riid, out nint ppv);
+        internal static partial int CreateRandomAccessStreamOverStream([MarshalAs(UnmanagedType.Interface)] IStream stream, BSOS_OPTIONS options, in Guid riid, out nint ppv);
 
         /// <summary>
         /// 围绕 Windows 运行时 IRandomAccessStream 对象创建 IStream。
@@ -26,7 +27,8 @@ namespace GetStoreAppInstaller.WindowsAPI.PInvoke.SHCore
         /// <param name="riid">对要通过 ppv 检索的接口的 IID 的引用，通常IID_IStream。 此对象封装 randomAccessStream。</param>
         /// <param name="ppv">此方法成功返回时，包含 riid 中请求的接口指针，通常为 IStream。</param>
         /// <returns>如果此函数成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
+        /// <remarks>流转换函数按地址读取目标接口的 IID。in Guid 对应只读的 REFIID，输出接口另由 ppv 接收。</remarks>
         [LibraryImport(ShCore, EntryPoint = "CreateStreamOverRandomAccessStream", SetLastError = false), PreserveSig]
-        internal static partial int CreateStreamOverRandomAccessStream(nint randomAccessStream, Guid riid, [MarshalAs(UnmanagedType.Interface)] out IStream ppv);
+        internal static partial int CreateStreamOverRandomAccessStream(nint randomAccessStream, in Guid riid, [MarshalAs(UnmanagedType.Interface)] out IStream ppv);
     }
 }

@@ -97,8 +97,9 @@ namespace GetStoreAppWebView.WindowsAPI.PInvoke.User32
         /// <param name="hWnd">窗口的句柄。</param>
         /// <param name="lpwndpl">指向 WINDOWPLACEMENT 结构的指针，该结构指定新的显示状态和窗口位置。在调用 SetWindowPlacement 之前，请将 WINDOWPLACEMENT 结构的长度成员设置为 sizeof (WINDOWPLACEMENT) 。 如果未正确设置长度成员，SetWindowPlacement 将失败。</param>
         /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。</returns>
+        /// <remarks>原生函数接收只读结构指针。用 in 传入结构地址，调用前需将 length 设置为结构的字节数。</remarks>
         [LibraryImport(User32, EntryPoint = "SetWindowPlacement", SetLastError = false), PreserveSig]
         [return: MarshalAs(UnmanagedType.Bool)]
-        internal static partial bool SetWindowPlacement(nint hWnd, WINDOWPLACEMENT lpwndpl);
+        internal static partial bool SetWindowPlacement(nint hWnd, in WINDOWPLACEMENT lpwndpl);
     }
 }

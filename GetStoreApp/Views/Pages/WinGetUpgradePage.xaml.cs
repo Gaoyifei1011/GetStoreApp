@@ -293,7 +293,8 @@ namespace GetStoreApp.Views.Pages
 
                 try
                 {
-                    if (result && installResult.Status is InstallResultStatus.Ok)
+                    // 异步请求返回后还要检查升级结果。取消、空结果和失败状态都不能按成功处理。
+                    if (result && !isCanceled && installResult?.Status is InstallResultStatus.Ok)
                     {
                         UpgradableAppsCollection.Remove(upgradableApps);
 
@@ -581,7 +582,9 @@ namespace GetStoreApp.Views.Pages
                                     {
                                         foreach (PackageOperationModel packageOperationItem in WinGetPageInstance.PackageOperationCollection)
                                         {
-                                            if (string.Equals(matchItem.CatalogPackage.DefaultInstallVersion.Id, packageOperationItem.AppID) && string.Equals(matchItem.CatalogPackage.DefaultInstallVersion.Version, packageOperationItem.AppVersion) && packageOperationItem.PackageOperationKind is PackageOperationKind.Upgrade)
+                                            // 刷新列表时只恢复仍在执行的升级任务。任务管理器会保留已结束的记录，
+                                            // 不能据此继续锁定操作按钮，否则失败后无法重试。
+                                            if (packageOperationItem.PackageOperationKind is PackageOperationKind.Upgrade && !WinGetPage.IsFinished(packageOperationItem) && string.Equals(matchItem.CatalogPackage.DefaultInstallVersion.Id, packageOperationItem.AppID) && string.Equals(matchItem.CatalogPackage.DefaultInstallVersion.Version, packageOperationItem.AppVersion))
                                             {
                                                 isUpgrading = true;
                                                 break;

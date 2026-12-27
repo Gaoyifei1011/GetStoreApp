@@ -36,15 +36,16 @@ namespace GetStoreApp.Helpers.Store
                 return string.Empty;
             }
 
-            if (requestContent.Contains('/'))
+            requestContent = requestContent.Trim();
+            // 先去掉查询串和片段，再处理末尾斜杠。参数值本身可能含有路径分隔符，
+            // 先按斜杠拆分会把参数的一部分当成产品 ID。
+            int suffix = requestContent.IndexOfAny(['?', '#']);
+            if (suffix >= 0)
             {
-                requestContent = requestContent[(requestContent.LastIndexOf('/') + 1)..];
+                requestContent = requestContent[..suffix];
             }
-            if (requestContent.Contains('?'))
-            {
-                requestContent = requestContent[..requestContent.IndexOf('?')];
-            }
-            return requestContent;
+            requestContent = requestContent.TrimEnd('/');
+            return requestContent[(requestContent.LastIndexOf('/') + 1)..];
         }
 
         /// <summary>
@@ -293,9 +294,13 @@ namespace GetStoreApp.Helpers.Store
                             if (fileNode.Attributes.GetNamedItem("InstallerSpecificIdentifier") is IXmlNode installerSpecificIdentifierNode)
                             {
                                 string name = installerSpecificIdentifierNode.InnerText;
-                                string extension = fileNode.Attributes.GetNamedItem("FileName").InnerText[fileNode.Attributes.GetNamedItem("FileName").InnerText.LastIndexOf('.')..];
-                                string size = fileNode.Attributes.GetNamedItem("Size").InnerText;
-                                string digest = fileNode.Attributes.GetNamedItem("Digest").InnerText;
+                                string extension = System.IO.Path.GetExtension(fileNode.Attributes.GetNamedItem("FileName")?.InnerText);
+                                string size = fileNode.Attributes.GetNamedItem("Size")?.InnerText;
+                                string digest = fileNode.Attributes.GetNamedItem("Digest")?.InnerText;
+                                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(extension) || string.IsNullOrEmpty(digest))
+                                {
+                                    continue;
+                                }
 
                                 if (!appxPackagesInfoDict.ContainsKey(name))
                                 {
@@ -314,9 +319,9 @@ namespace GetStoreApp.Helpers.Store
                         IXmlNode securedFragmentCloneNode = securedFragmentNode;
                         taskList.Add(Task.Run(async () =>
                         {
-                            IXmlNode xmlNode = securedFragmentCloneNode.ParentNode.ParentNode;
+                            IXmlNode xmlNode = securedFragmentCloneNode.ParentNode?.ParentNode;
 
-                            if (xmlNode.GetElementsByName("ApplicabilityRules").GetElementsByName("Metadata").GetElementsByName("AppxPackageMetadata").GetElementsByName("AppxMetadata").Attributes.GetNamedItem("PackageMoniker") is IXmlNode packageMonikerNode)
+                            if (xmlNode.GetElementsByName("ApplicabilityRules").GetElementsByName("Metadata").GetElementsByName("AppxPackageMetadata").GetElementsByName("AppxMetadata")?.Attributes?.GetNamedItem("PackageMoniker") is IXmlNode packageMonikerNode)
                             {
                                 string name = packageMonikerNode.InnerText;
 
@@ -325,8 +330,13 @@ namespace GetStoreApp.Helpers.Store
                                     string fileName = name + value.extension;
                                     string fileSize = value.size;
                                     string digest = value.digest;
-                                    string revisionNumber = xmlNode.GetElementsByName("UpdateIdentity").Attributes.GetNamedItem("RevisionNumber").InnerText;
-                                    string updateID = xmlNode.GetElementsByName("UpdateIdentity").Attributes.GetNamedItem("UpdateID").InnerText;
+                                    IXmlNode identity = xmlNode.GetElementsByName("UpdateIdentity");
+                                    string revisionNumber = identity?.Attributes?.GetNamedItem("RevisionNumber")?.InnerText;
+                                    string updateID = identity?.Attributes?.GetNamedItem("UpdateID")?.InnerText;
+                                    if (string.IsNullOrEmpty(revisionNumber) || string.IsNullOrEmpty(updateID))
+                                    {
+                                        return;
+                                    }
                                     string uri = await GetAppxUrlAsync(updateID, revisionNumber, ring, digest);
                                     string fileSizeString = VolumeSizeHelper.ConvertVolumeSizeToString(double.TryParse(fileSize, out double size) ? size : 0);
 
@@ -631,6 +641,7 @@ namespace GetStoreApp.Helpers.Store
 
         private static IXmlNode GetElementsByName(this IXmlNode xmlNode, string name)
         {
+            // 逐层查找 XML 元素时，上一级节点可能缺失。继续返回空值，让调用方判断条目是否完整。
             if (xmlNode is null)
             {
                 return default;

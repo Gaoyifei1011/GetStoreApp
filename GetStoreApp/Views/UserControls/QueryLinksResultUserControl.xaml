@@ -233,7 +233,7 @@
                             HorizontalAlignment="Left"
                             IsTextSelectionEnabled="True"
                             Text="{x:Bind AppInfo.Name, Mode=OneWay}"
-                            TextAlignment="Justify"
+                            TextAlignment="Left"
                             TextWrapping="Wrap" />
 
                         <TextBlock
@@ -247,7 +247,7 @@
                             HorizontalAlignment="Left"
                             IsTextSelectionEnabled="True"
                             Text="{x:Bind AppInfo.Publisher, Mode=OneWay}"
-                            TextAlignment="Justify"
+                            TextAlignment="Left"
                             TextWrapping="Wrap" />
 
                         <TextBlock
@@ -261,7 +261,7 @@
                             HorizontalAlignment="Left"
                             IsTextSelectionEnabled="True"
                             Text="{x:Bind AppInfo.Description, Mode=OneWay}"
-                            TextAlignment="Justify"
+                            TextAlignment="Left"
                             TextWrapping="Wrap" />
                     </Grid>
                 </Grid>

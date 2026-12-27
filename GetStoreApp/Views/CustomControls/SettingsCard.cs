@@ -457,7 +457,7 @@ namespace GetStoreApp.Views.CustomControls
         {
             if (GetTemplateChild(HeaderIconPresenterHolder) is FrameworkElement headerIconPresenter)
             {
-                headerIconPresenter.Visibility = HeaderIcon != null ? Visibility.Visible : Visibility.Collapsed;
+                headerIconPresenter.Visibility = HeaderIcon is not null ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 
@@ -510,12 +510,7 @@ namespace GetStoreApp.Views.CustomControls
                 return true;
             }
 
-            if (obj is string objString && objString == string.Empty)
-            {
-                return true;
-            }
-
-            return false;
+            return obj is string objString && objString == string.Empty;
         }
     }
 }

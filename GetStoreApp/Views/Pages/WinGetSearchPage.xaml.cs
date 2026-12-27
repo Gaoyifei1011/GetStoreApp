@@ -183,6 +183,7 @@ namespace GetStoreApp.Views.Pages
             if (args.Parameter is SearchAppsModel searchApps && searchApps.CatalogPackage.DefaultInstallVersion is not null && WinGetPageInstance is not null)
             {
                 DownloadOptions downloadOptions = await Task.Run(WinGetFactoryHelper.CreateDownloadOptions);
+                downloadOptions?.DownloadDirectory = WinGetConfigService.DefaultDownloadFolder;
 
                 await WinGetPageInstance.AddTaskAsync(new()
                 {

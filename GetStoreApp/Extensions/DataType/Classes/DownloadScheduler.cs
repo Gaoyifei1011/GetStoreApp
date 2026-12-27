@@ -46,5 +46,11 @@ namespace GetStoreApp.Extensions.DataType.Classes
         /// 文件下载速度
         /// </summary>
         internal double DownloadSpeed { get; set; }
+
+        /// <summary>
+        /// 上次采样时 Stopwatch 的时间戳，与当时的 CompletedSize 配对使用。
+        /// 回调间隔可能不同，计算速度时需先换算成秒，暂停或恢复时要更新采样起点。
+        /// </summary>
+        internal long LastProgressTimestamp { get; set; }
     }
 }

@@ -291,6 +291,13 @@ namespace GetStoreAppWebView.Views.Windows
         /// </summary>
         private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
         {
+            // 窗口可能在 WebView2 初始化完成前关闭。仅在核心对象已创建时解除事件订阅，
+            // 防止残留的页面跳转或新窗口回调继续访问已关闭的窗口。
+            if (WebViewBrowser?.CoreWebView2 is not null)
+            {
+                WebViewBrowser.CoreWebView2.NewWindowRequested -= OnCoreWebViewNewWindowRequested;
+                WebViewBrowser.CoreWebView2.SourceChanged -= OnSourceChanged;
+            }
             WebViewBrowser?.Close();
             DismountWindowEvent(AppWindow);
             DismountWindowWndProc(sender.Id);
@@ -299,8 +306,11 @@ namespace GetStoreAppWebView.Views.Windows
             {
                 windowPlacement.length = sizeof(WINDOWPLACEMENT);
             }
-            User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement);
-            WindowPlacementService.SaveWindowPlacement(nameof(WebViewWindow), windowPlacement);
+            // 只有系统返回有效的窗口位置才覆盖上次记录。读取失败时保留原数据，避免保存空矩形。
+            if (User32Library.GetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), ref windowPlacement))
+            {
+                WindowPlacementService.SaveWindowPlacement(nameof(WebViewWindow), windowPlacement);
+            }
             (Application.Current as WebViewApp).Dispose();
         }
 
@@ -698,6 +708,8 @@ namespace GetStoreAppWebView.Views.Windows
             }
 
             appWindow.Changed -= OnAppWindowChanged;
+            appWindow.Closing -= OnAppWindowClosing;
+            contentIsland.StateChanged -= OnStateChanged;
             contentIsland.Environment.SettingChanged -= OnSettingChanged;
             inputKeyboardSource.SystemKeyDown -= OnSystemKeyDown;
         }
@@ -788,14 +800,12 @@ namespace GetStoreAppWebView.Views.Windows
             }
 
             WINDOWPLACEMENT? windowPlacement = WindowPlacementService.GetWindowPlacement(contentIsland.RasterizationScale, nameof(WebViewWindow));
-            if (windowPlacement.HasValue)
-            {
-                User32Library.SetWindowPlacement(Win32Interop.GetWindowFromWindowId(AppWindow.Id), windowPlacement.Value);
-            }
-            else
+            // 没有可用记录或系统拒绝恢复位置时，在当前显示器的工作区内居中。
+            // 工作区原点可能受任务栏或多屏布局影响，计算结果要加上工作区的 X 和 Y 偏移。
+            if (!windowPlacement.HasValue || !User32Library.SetWindowPlacement(Win32Interop.GetWindowFromWindowId(appWindow.Id), windowPlacement.Value))
             {
                 RectInt32 workArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-                appWindow.Move(new((workArea.Width - appWindow.Size.Width) / 2, (workArea.Height - appWindow.Size.Height) / 2));
+                appWindow.Move(new(workArea.X + (workArea.Width - appWindow.Size.Width) / 2, workArea.Y + (workArea.Height - appWindow.Size.Height) / 2));
             }
         }
 

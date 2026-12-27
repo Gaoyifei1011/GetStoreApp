@@ -52,7 +52,7 @@ namespace GetStoreApp.Views.Pages
         private readonly string TrustedString = ResourceService.GetLocalized("SettingsWinGetSource/Trusted");
         private readonly string TrustLevelString = ResourceService.GetLocalized("SettingsWinGetSource/TrustLevel");
         private readonly string TypeString = ResourceService.GetLocalized("SettingsWinGetSource/Type");
-        private readonly string UnknownString = ResourceService.GetLocalized("Unknown");
+        private readonly string UnknownString = ResourceService.GetLocalized("SettingsWinGetSource/Unknown");
         private readonly string UserString = ResourceService.GetLocalized("SettingsWinGetSource/User");
         private readonly string WinGetDataSourceCountInfoString = ResourceService.GetLocalized("SettingsWinGetSource/WinGetDataSourceCountInfo");
         private readonly string WinGetDataSourceRemoveAccessDeniedString = ResourceService.GetLocalized("SettingsWinGetSource/WinGetDataSourceRemoveAccessDenied");

@@ -33,8 +33,9 @@ namespace GetStoreApp.WindowsAPI.PInvoke.Shell32
         /// <param name="riid">对通过 ppv 检索的接口的 IID 的引用，通常 IID_IShellItem 或 IID_IShellItem2。</param>
         /// <param name="ppv">此方法成功返回时，包含 riid 中请求的接口指针。 这通常是 IShellItem 或 IShellItem2。</param>
         /// <returns>如果此函数成功，它将返回 S_OK。 否则，它将返回 HRESULT 错误代码。</returns>
+        /// <remarks>原生参数 REFIID 指向接口标识。用 in Guid 按只读引用传递，输出对象由 ppv 接收。</remarks>
         [LibraryImport(Shell32, EntryPoint = "SHCreateItemFromParsingName", SetLastError = false, StringMarshalling = StringMarshalling.Utf16), PreserveSig]
-        internal static partial int SHCreateItemFromParsingName([MarshalAs(UnmanagedType.LPWStr)] string pszPath, nint pbc, Guid riid, out IShellItem ppv);
+        internal static partial int SHCreateItemFromParsingName([MarshalAs(UnmanagedType.LPWStr)] string pszPath, nint pbc, in Guid riid, out IShellItem ppv);
 
         /// <summary>
         /// 对指定文件执行操作。

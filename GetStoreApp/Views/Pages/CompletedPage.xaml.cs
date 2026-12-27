@@ -122,10 +122,18 @@ namespace GetStoreApp.Views.Pages
                 isInitialized = true;
                 CompletedResultKind = CompletedResultKind.Loading;
                 UpdateAnimatedVisualState(true);
-                DownloadStorageService.DownloadStorageSemaphoreSlim?.Wait();
-                await InitializeDataAsync();
-                await MountDownloadEventAsync();
-                DownloadStorageService.DownloadStorageSemaphoreSlim?.Release();
+                // 把读取现有数据和订阅后续事件放在同一个临界区内，避免两步之间漏掉任务变化。
+                // 只有成功取得信号量后才进入 try，初始化或订阅抛出异常时也由 finally 释放。
+                await DownloadStorageService.DownloadStorageSemaphoreSlim.WaitAsync();
+                try
+                {
+                    await InitializeDataAsync();
+                    await MountDownloadEventAsync();
+                }
+                finally
+                {
+                    DownloadStorageService.DownloadStorageSemaphoreSlim.Release();
+                }
                 CompletedResultKind = CompletedCollection.Count is 0 ? CompletedResultKind.Empty : CompletedResultKind.HasResult;
                 UpdateAnimatedVisualState(false);
             }
@@ -483,7 +491,7 @@ namespace GetStoreApp.Views.Pages
                     selectedFileList.Add(completedItem.FilePath);
                 }
 
-                if (await GetStorageFileListAsync(selectedFileList) is ReadOnlyCollection<StorageFile> selectedStorageFileCollection && selectedCompletedDataCollection.Count > 0)
+                if (await GetStorageFileListAsync(selectedFileList) is ReadOnlyCollection<StorageFile> selectedStorageFileCollection && selectedStorageFileCollection.Count > 0)
                 {
                     bool copyResult = CopyPasteHelper.CopyFileToClipBoard(selectedStorageFileCollection);
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipboard, copyResult));
@@ -540,18 +548,21 @@ namespace GetStoreApp.Views.Pages
         {
             DispatcherQueue.TryEnqueue(async () =>
             {
-                CompletedCollection.Add(new()
+                CompletedModel item = new()
                 {
                     SelectionMode = SelectionMode,
-                    IconImage = await GetFileIconImageAsync(downloadScheduler.FilePath),
                     DownloadKey = downloadScheduler.DownloadKey,
                     FileName = downloadScheduler.FileName,
                     FilePath = downloadScheduler.FilePath,
                     TotalSize = downloadScheduler.TotalSize,
-                });
+                };
+                // 先把条目加入集合，再异步读取图标。等待期间若收到删除事件，回调返回后
+                // 只会更新原对象的图标，不会把已删除的条目重新加入集合。
+                CompletedCollection.Add(item);
 
                 CompletedResultKind = CompletedCollection.Count is 0 ? CompletedResultKind.Empty : CompletedResultKind.HasResult;
                 UpdateAnimatedVisualState(false);
+                item.IconImage = await GetFileIconImageAsync(item.FilePath);
             });
         }
 
@@ -581,7 +592,12 @@ namespace GetStoreApp.Views.Pages
         /// </summary>
         private void OnStorageDataCleared()
         {
-            DispatcherQueue.TryEnqueue(CompletedCollection.Clear);
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                CompletedCollection.Clear();
+                CompletedResultKind = CompletedResultKind.Empty;
+                UpdateAnimatedVisualState(false);
+            });
         }
 
         /// <summary>

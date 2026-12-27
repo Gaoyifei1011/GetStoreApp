@@ -37,7 +37,7 @@
   "PackageUninstallFailedContent2": "错误原因：{0}",
   "PackageUninstallFailedContent3": "错误原因：{0}（{1}）",
   "PackageUninstallFailedContent4": "错误代码：{0}",
-  "PackageUpgradeFailedContent1": "应用卸载失败",
+  "PackageUpgradeFailedContent1": "应用升级失败",
   "PackageUpgradeFailedContent2": "错误原因：{0}",
   "PackageUpgradeFailedContent3": "错误原因：{0}（{1}）",
   "PackageUpgradeFailedContent4": "错误代码：{0}",

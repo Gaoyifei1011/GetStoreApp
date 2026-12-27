@@ -41,6 +41,50 @@ namespace GetStoreApp.Services.Root
 
         internal static event EventHandler<AppLaunchArguments> AppLaunchActivated;
 
+        // 只在选项位置识别参数，避免把值误当作下一个开关。
+        private static AppLaunchArguments ParseConsoleArguments(IReadOnlyList<string> arguments, bool isLaunched)
+        {
+            string type = null;
+            string channel = null;
+            string link = null;
+            // 每个选项与紧随其后的值成对读取，值即使形似开关也只消费一次。
+            // 末尾缺少值时停止读取，重复选项保留第一个非 null 的值，参数顺序不影响输出位置。
+            for (int i = 0; i + 1 < arguments.Count; i += 2)
+            {
+                switch (arguments[i]?.ToLowerInvariant())
+                {
+                    case "-t" or "--type":
+                        type ??= arguments[i + 1];
+                        break;
+                    case "-c" or "--channel":
+                        channel ??= arguments[i + 1];
+                        break;
+                    case "-l" or "--link":
+                        link ??= arguments[i + 1];
+                        break;
+                }
+            }
+
+            AppLaunchArguments result = new() { AppLaunchKind = AppLaunchKind.Console, IsLaunched = isLaunched };
+            // 页面按类型、渠道、链接的固定顺序读取参数。缺失的索引仍用 -1 表示，以沿用页面默认值。
+            result.SubParameterList.Add(FindOptionIndex(TypeCollection, item => item.ShortName, type).ToString());
+            result.SubParameterList.Add(FindOptionIndex(ChannelCollection, item => item.ShortName, channel).ToString());
+            result.SubParameterList.Add(string.IsNullOrEmpty(link) ? "PlaceHolderText" : link);
+            return result;
+
+            static int FindOptionIndex<T>(IReadOnlyList<T> options, Func<T, string> getName, string value)
+            {
+                for (int i = 0; i < options.Count; i++)
+                {
+                    if (string.Equals(getName(options[i]), value, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+        }
+
         /// <summary>
         /// 处理桌面应用启动的方式
         /// </summary>
@@ -68,13 +112,12 @@ namespace GetStoreApp.Services.Root
                     {
                         try
                         {
-                            string[] parsedArgs = new string[argc];
                             for (int index = 0; index < argc; index++)
                             {
                                 nint ptr = Marshal.ReadIntPtr(argv, index * nint.Size);
                                 string arguments = Marshal.PtrToStringUni(ptr);
 
-                                if (arguments.Contains(executableFileName) || string.IsNullOrEmpty(arguments))
+                                if (string.IsNullOrEmpty(arguments) || (index is 0 && string.Equals(Path.GetFileName(arguments), executableFileName, StringComparison.OrdinalIgnoreCase)))
                                 {
                                     continue;
                                 }
@@ -147,43 +190,7 @@ namespace GetStoreApp.Services.Root
                     // 带参数启动：包含多个参数
                     else if (argumentsList.Count % 2 is 0)
                     {
-                        int typeNameParameterIndex = argumentsList.FindIndex(item => string.Equals(item, "-t", StringComparison.OrdinalIgnoreCase) || string.Equals(item, "--type", StringComparison.OrdinalIgnoreCase));
-                        int channelNameParameterIndex = argumentsList.FindIndex(item => string.Equals(item, "-c", StringComparison.OrdinalIgnoreCase) || string.Equals(item, "--channel", StringComparison.OrdinalIgnoreCase));
-                        int linkParameterIndex = argumentsList.FindIndex(item => string.Equals(item, "-l", StringComparison.OrdinalIgnoreCase) || string.Equals(item, "--link", StringComparison.OrdinalIgnoreCase));
-                        int typeNameIndex = -1;
-                        if (typeNameParameterIndex is not -1)
-                        {
-                            string targetTypeName = argumentsList[typeNameParameterIndex + 1];
-                            for (int index = 0; index < TypeCollection.Count; index++)
-                            {
-                                if (string.Equals(TypeCollection[index].ShortName, targetTypeName, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    typeNameIndex = index;
-                                    break;
-                                }
-                            }
-                        }
-
-                        int channelNameIndex = -1;
-                        if (channelNameParameterIndex is not -1)
-                        {
-                            string targetChannelName = argumentsList[channelNameParameterIndex + 1];
-                            for (int i = 0; i < ChannelCollection.Count; i++)
-                            {
-                                if (string.Equals(ChannelCollection[i].ShortName, targetChannelName, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    channelNameIndex = i;
-                                    break;
-                                }
-                            }
-                        }
-
-                        string link = linkParameterIndex is -1 ? null : argumentsList[linkParameterIndex + 1];
-                        appLaunchArguments.AppLaunchKind = AppLaunchKind.Console;
-                        appLaunchArguments.IsLaunched = isLaunched;
-                        appLaunchArguments.SubParameterList.Add(Convert.ToString(typeNameIndex));
-                        appLaunchArguments.SubParameterList.Add(Convert.ToString(channelNameIndex));
-                        appLaunchArguments.SubParameterList.Add(string.IsNullOrEmpty(link) ? "PlaceHolderText" : argumentsList[5]);
+                        appLaunchArguments = ParseConsoleArguments(argumentsList, isLaunched);
                     }
                     else
                     {
@@ -201,9 +208,27 @@ namespace GetStoreApp.Services.Root
             {
                 ShareTargetActivatedEventArgs shareTargetActivatedEventArgs = appActivationArguments.Data as ShareTargetActivatedEventArgs;
                 ShareOperation shareOperation = shareTargetActivatedEventArgs.ShareOperation;
+                Uri sharedUri = null;
+                try
+                {
+                    if (shareOperation.Data.Contains(StandardDataFormats.WebLink))
+                    {
+                        sharedUri = await shareOperation.Data.GetWebLinkAsync();
+                    }
+                    else if (shareOperation.Data.Contains(StandardDataFormats.Uri))
+                    {
+                        sharedUri = await shareOperation.Data.GetUriAsync();
+                    }
+                }
+                catch (Exception e)
+                {
+                    shareOperation.ReportError(e.Message);
+                    return;
+                }
+                // 系统收到完成通知后可结束共享操作。必须先等待链接读取完成，失败时只报告错误。
                 shareOperation.ReportCompleted();
 
-                if (shareOperation.Data.Contains(StandardDataFormats.Uri))
+                if (sharedUri is not null)
                 {
                     AppLaunchArguments appLaunchArguments = new()
                     {
@@ -213,7 +238,7 @@ namespace GetStoreApp.Services.Root
 
                     appLaunchArguments.SubParameterList.Add("-1");
                     appLaunchArguments.SubParameterList.Add("-1");
-                    appLaunchArguments.SubParameterList.Add(Convert.ToString(await shareOperation.Data.GetUriAsync()));
+                    appLaunchArguments.SubParameterList.Add(sharedUri.AbsoluteUri);
                     SignalAppLaunchActivated(appLaunchArguments);
                 }
                 else

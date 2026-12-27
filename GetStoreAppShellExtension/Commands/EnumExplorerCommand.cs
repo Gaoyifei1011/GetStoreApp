@@ -13,10 +13,11 @@ namespace GetStoreAppShellExtension.Commands
         private int index;
 
         /// <summary>
-        /// 目前尚未实现。
+        /// 复制当前枚举位置。
         /// </summary>
         public int Clone(out IEnumExplorerCommand ppenum)
         {
+            // 克隆时共享命令数组并复制当前索引。两个枚举器之后各自前进，互不改变对方的位置。
             EnumExplorerCommand enumExplorerCommand = new(subExplorerCommandArray)
             {
                 index = index
@@ -32,17 +33,19 @@ namespace GetStoreAppShellExtension.Commands
         {
             pceltFetched = 0;
 
-            if (subExplorerCommandArray.Length is 0)
+            // 请求零项时无需写入缓冲区。其余请求先检查容量，失败时保持游标和已取数量不变。
+            if (celt > 0 && (pUICommand is null || celt > pUICommand.Length))
             {
-                return unchecked((int)0x80004001);
+                return unchecked((int)0x80070057);
             }
 
             int start = index;
-            for (int i = 0; i < celt && start + i < explorerCommands.Length; i++)
+            for (int i = 0; i < celt && index < subExplorerCommandArray.Length; i++)
             {
                 pUICommand[i] = subExplorerCommandArray[index];
                 index++;
             }
+            // 用游标的实际增量报告取出的数量。到达末尾而未取满时，已写入的项仍有效，返回 S_FALSE。
             pceltFetched = (uint)(index - start);
             return celt == index - start ? 0 : 1;
         }
@@ -57,11 +60,15 @@ namespace GetStoreAppShellExtension.Commands
         }
 
         /// <summary>
-        /// 目前尚未实现。
+        /// 跳过指定数量的命令。
         /// </summary>
         public int Skip(uint celt)
         {
-            return unchecked((int)0x80004001);
+            // 先限制到剩余项数再推进游标，避免超大请求转换成有符号整数后溢出或越界。
+            uint remaining = (uint)(subExplorerCommandArray.Length - index);
+            uint skipped = celt > remaining ? remaining : celt;
+            index += (int)skipped;
+            return skipped == celt ? 0 : 1;
         }
     }
 }

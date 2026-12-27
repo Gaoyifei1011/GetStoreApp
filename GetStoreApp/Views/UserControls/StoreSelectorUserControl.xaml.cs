@@ -700,6 +700,7 @@ namespace GetStoreApp.Views.UserControls
                 storePage = storePageData;
 
                 QueryLinksHistoryCollection.Clear();
+                SearchAppsHistoryCollection.Clear();
 
                 if (await Task.Run(HistoryStorageService.GetQueryLinksDataCollection) is ReadOnlyCollection<HistoryModel> queryLinksHistoryCollection)
                 {
@@ -758,7 +759,8 @@ namespace GetStoreApp.Views.UserControls
         /// </summary>
         private async Task QueryLinksAsync()
         {
-            if (!IsQueryingLinks || !IsSearchingApps)
+            // 查询和搜索共用页面状态。任一操作尚未完成时都要阻止再次提交，避免两次结果交错显示。
+            if (!IsQueryingLinks && !IsSearchingApps)
             {
                 // 设置获取数据时的相关控件状态
                 IsQueryingLinks = true;
@@ -898,9 +900,11 @@ namespace GetStoreApp.Views.UserControls
                                     bool isExisted = false;
                                     foreach (QueryLinksResultModel queryLinksResultItem in queryLinksResultList)
                                     {
-                                        if (string.Equals(queryLinksResultItem.FileName, appxPackage.FileName) && Equals(queryLinksResultItem.FileLink, appxPackage.FileLink) && Equals(queryLinksResultItem.FileSize, queryLinksResultItem.FileSize))
+                                        // 用当前候选包与已加入列表的条目比较，防止把文件属性与自身比较而误删不同的包。
+                                        if (string.Equals(queryLinksResultItem.FileName, appxPackage.FileName) && Equals(queryLinksResultItem.FileLink, appxPackage.FileLink) && Equals(queryLinksResultItem.FileSize, appxPackage.FileSize))
                                         {
                                             isExisted = true;
+                                            break;
                                         }
                                     }
 
@@ -997,7 +1001,7 @@ namespace GetStoreApp.Views.UserControls
         /// </summary>
         private async Task SearchAppsAsync()
         {
-            if (!IsQueryingLinks || !IsSearchingApps)
+            if (!IsQueryingLinks && !IsSearchingApps)
             {
                 IsSearchingApps = true;
                 IsSearchAppsResultVisible = false;
@@ -1008,16 +1012,17 @@ namespace GetStoreApp.Views.UserControls
                     historyItem.IsQuerying = true;
                 }
 
+                // 请求发出后用户仍可编辑输入框。请求和历史记录都使用提交瞬间的文本，避免结果与关键词错位。
+                string searchText = SearchAppsText;
+                ComboBoxItemModel searchType = SelectedSearchType;
                 (bool requestResult, ReadOnlyCollection<SearchAppsResultModel> searchAppsResultCollection) = await Task.Run(async () =>
                 {
-                    if (Equals(SelectedSearchType, SearchTypeList[0]))
+                    if (Equals(searchType, SearchTypeList[0]))
                     {
-                        string searchText = SearchAppsText;
                         return await SearchAppsHelper.StoreExactSearchAsync(searchText);
                     }
-                    else if (Equals(SelectedSearchType, SearchTypeList[1]))
+                    else if (Equals(searchType, SearchTypeList[1]))
                     {
-                        string searchText = SearchAppsText;
                         string generatedContent = SearchAppsHelper.GenerateManifestSearchString(searchText);
                         return await SearchAppsHelper.ManifestSearchAsync(generatedContent);
                     }
@@ -1039,7 +1044,7 @@ namespace GetStoreApp.Views.UserControls
                     // 搜索成功，有数据
                     if (searchAppsResultCollection.Count > 0)
                     {
-                        UpdateSearchAppsHistory(SearchAppsText);
+                        UpdateSearchAppsHistory(searchText);
                         IsSearchAppsResultVisible = true;
                         storePage.StoreControl = StoreControl.SearchAppsResult;
                         storePage.SearchAppsResult.UpdateSearchAppsResultData(searchAppsResultCollection);
@@ -1069,121 +1074,47 @@ namespace GetStoreApp.Views.UserControls
         /// </summary>
         private void UpdateQueryLinksResultHistory(string appName, int selectedType, int selectedChannel, string link)
         {
-            Task.Run(() =>
+            TypeModel type = TypeList[selectedType];
+            ChannelModel channel = ChannelList[selectedChannel];
+            RecordHistory(QueryLinksHistoryCollection, new()
             {
-                // 计算时间戳
-                long timeStamp = Convert.ToInt64((DateTimeOffset.UtcNow - new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero)).TotalSeconds);
-                string historyKey = HashAlgorithmHelper.GenerateHistoryKey(TypeList[selectedType].InternalName, ChannelList[selectedChannel].InternalName, link);
-                List<HistoryModel> historyList = [with(QueryLinksHistoryCollection)];
-                int index = historyList.FindIndex(item => string.Equals(item.HistoryKey, historyKey, StringComparison.OrdinalIgnoreCase));
-
-                // 不存在直接添加
-                if (index is -1)
-                {
-                    HistoryModel history = new()
-                    {
-                        CreateTimeStamp = timeStamp,
-                        HistoryKey = historyKey,
-                        HistoryAppName = appName,
-                        HistoryType = TypeList[selectedType].InternalName,
-                        HistoryTypeName = TypeList[selectedType].DisplayName,
-                        HistoryChannel = ChannelList[selectedChannel].InternalName,
-                        HistoryChannelName = ChannelList[selectedChannel].DisplayName,
-                        HistoryLink = link,
-                    };
-
-                    historyList.Insert(0, history);
-
-                    // 保留前 20 项
-                    if (historyList.Count > 20)
-                    {
-                        historyList.RemoveRange(20, historyList.Count - 20);
-                    }
-                    HistoryStorageService.SaveQueryLinksData(historyList);
-
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        QueryLinksHistoryCollection.Clear();
-
-                        foreach (HistoryModel historyItem in historyList)
-                        {
-                            QueryLinksHistoryCollection.Add(historyItem);
-                        }
-                    });
-                }
-                // 存在则修改原来项的时间戳，并调整顺序
-                else
-                {
-                    HistoryModel historyItem = historyList[index];
-                    historyItem.CreateTimeStamp = timeStamp;
-                    historyItem.HistoryAppName = appName;
-                    HistoryStorageService.UpdateQueryLinksData(historyItem);
-
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        QueryLinksHistoryCollection.RemoveAt(index);
-                        QueryLinksHistoryCollection.Insert(0, historyItem);
-                    });
-                }
-            });
+                HistoryKey = HashAlgorithmHelper.GenerateHistoryKey(type.InternalName, channel.InternalName, link),
+                HistoryAppName = appName,
+                HistoryType = type.InternalName,
+                HistoryTypeName = type.DisplayName,
+                HistoryChannel = channel.InternalName,
+                HistoryChannelName = channel.DisplayName,
+                HistoryLink = link
+            }, false);
         }
 
-        /// <summary>
-        /// 更新搜索应用历史记录，包括主页历史记录内容、数据库中的内容和任务栏跳转列表中的内容
-        /// </summary>
         private void UpdateSearchAppsHistory(string inputContent)
         {
-            Task.Run(() =>
+            RecordHistory(SearchAppsHistoryCollection, new()
             {
-                // 计算时间戳
-                long timeStamp = Convert.ToInt64((DateTimeOffset.UtcNow - new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero)).TotalSeconds);
-                string historyKey = HashAlgorithmHelper.GenerateHistoryKey(inputContent);
-                List<HistoryModel> historyList = [with(SearchAppsHistoryCollection)];
-                int index = historyList.FindIndex(item => string.Equals(item.HistoryKey, historyKey, StringComparison.OrdinalIgnoreCase));
+                HistoryKey = HashAlgorithmHelper.GenerateHistoryKey(inputContent),
+                HistoryContent = inputContent
+            }, true);
+        }
 
-                // 不存在直接添加
-                if (index is -1)
+        private static void RecordHistory(ObservableCollection<HistoryModel> history, HistoryModel item, bool isSearch)
+        {
+            // 在 UI 线程同步修改集合，避免异步回调中使用已经过期的下标。
+            item.CreateTimeStamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            // 从后往前清除同一键的旧条目，再把当前记录插到最前。界面和本地存储共用同一个数量上限。
+            for (int i = history.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(history[i].HistoryKey, item.HistoryKey, StringComparison.OrdinalIgnoreCase))
                 {
-                    HistoryModel history = new()
-                    {
-                        CreateTimeStamp = timeStamp,
-                        HistoryKey = historyKey,
-                        HistoryContent = inputContent
-                    };
-
-                    historyList.Insert(0, history);
-
-                    // 保留前 20 项
-                    if (historyList.Count > 20)
-                    {
-                        historyList.RemoveRange(20, historyList.Count - 20);
-                    }
-                    HistoryStorageService.SaveSearchAppsData(historyList);
-
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        SearchAppsHistoryCollection.Clear();
-
-                        foreach (HistoryModel historyItem in historyList)
-                        {
-                            SearchAppsHistoryCollection.Add(historyItem);
-                        }
-                    });
+                    history.RemoveAt(i);
                 }
-                // 存在则修改原来项的时间戳，并调整顺序
-                else
-                {
-                    HistoryModel historyItem = historyList[index];
-                    historyItem.CreateTimeStamp = timeStamp;
-                    HistoryStorageService.UpdateSearchAppsData(historyItem);
-
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        SearchAppsHistoryCollection.RemoveAt(index);
-                        SearchAppsHistoryCollection.Insert(0, historyItem);
-                    });
-                }
-            });
+            }
+            history.Insert(0, item);
+            while (history.Count > HistoryStorageService.HistoryLimit)
+            {
+                history.RemoveAt(history.Count - 1);
+            }
+            HistoryStorageService.SaveHistory(item, isSearch);
         }
 
         /// <summary>

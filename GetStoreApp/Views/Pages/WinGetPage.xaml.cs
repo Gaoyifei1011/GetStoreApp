@@ -255,38 +255,9 @@ namespace GetStoreApp.Views.Pages
             {
                 for (int index = PackageOperationCollection.Count - 1; index >= 0; index--)
                 {
-                    if (PackageOperationCollection[index].PackageOperationResultKind is PackageOperationResultKind.Failed)
+                    if (IsFinished(PackageOperationCollection[index]))
                     {
                         PackageOperationCollection.RemoveAt(index);
-                        continue;
-                    }
-                    else
-                    {
-                        if (PackageOperationCollection[index].PackageOperationKind is PackageOperationKind.Download && PackageOperationCollection[index].PackageDownloadProgressState is PackageDownloadProgressState.Finished)
-                        {
-                            PackageOperationCollection.RemoveAt(index);
-                            continue;
-                        }
-                        else if (PackageOperationCollection[index].PackageOperationKind is PackageOperationKind.Install && PackageOperationCollection[index].PackageInstallProgressState is PackageInstallProgressState.Finished)
-                        {
-                            PackageOperationCollection.RemoveAt(index);
-                            continue;
-                        }
-                        else if (PackageOperationCollection[index].PackageOperationKind is PackageOperationKind.Uninstall && PackageOperationCollection[index].PackageUninstallProgressState is PackageUninstallProgressState.Finished)
-                        {
-                            PackageOperationCollection.RemoveAt(index);
-                            continue;
-                        }
-                        else if (PackageOperationCollection[index].PackageOperationKind is PackageOperationKind.Repair && PackageOperationCollection[index].PackageRepairProgressState is PackageRepairProgressState.Finished)
-                        {
-                            PackageOperationCollection.RemoveAt(index);
-                            continue;
-                        }
-                        else if (PackageOperationCollection[index].PackageOperationKind is PackageOperationKind.Upgrade && PackageOperationCollection[index].PackageInstallProgressState is PackageInstallProgressState.Finished)
-                        {
-                            PackageOperationCollection.RemoveAt(index);
-                            continue;
-                        }
                     }
                 }
             }
@@ -406,334 +377,86 @@ namespace GetStoreApp.Views.Pages
         /// <summary>
         /// 更新应用下载进度
         /// </summary>
-        private void OnPackageDownloadProgress(IAsyncOperationWithProgress<DownloadResult, PackageDownloadProgress> result, PackageDownloadProgress packageDownloadProgress, PackageOperationModel packageOperation)
+        private void OnPackageDownloadProgress(IAsyncOperationWithProgress<DownloadResult, PackageDownloadProgress> result, PackageDownloadProgress progress, PackageOperationModel item)
         {
-            if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Normal)
+            UpdateProgress(item, () =>
             {
-                switch (packageDownloadProgress.State)
+                if (progress.State is PackageDownloadProgressState.Queued or PackageDownloadProgressState.Downloading)
                 {
-                    // 处于等待中状态
-                    case PackageDownloadProgressState.Queued:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageDownloadProgressState = packageDownloadProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于下载中状态
-                    case PackageDownloadProgressState.Downloading:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageDownloadProgressState = packageDownloadProgress.State;
-                                    packageOperation.PackageOperationProgress = Math.Round(packageDownloadProgress.DownloadProgress * 100, 2);
-                                    packageOperation.DownloadedFileSize = packageDownloadProgress.BytesDownloaded;
-                                    packageOperation.TotalFileSize = packageDownloadProgress.BytesRequired;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
+                    item.PackageDownloadProgressState = progress.State;
+                    if (progress.State is PackageDownloadProgressState.Downloading)
+                    {
+                        item.PackageOperationProgress = Math.Round(progress.DownloadProgress * 100, 2);
+                        item.DownloadedFileSize = progress.BytesDownloaded;
+                        item.TotalFileSize = progress.BytesRequired;
+                    }
                 }
-            }
+            });
         }
 
-        /// <summary>
-        /// 更新应用安装或更新进度
-        /// </summary>
-        private void OnPackageInstallProgress(IAsyncOperationWithProgress<InstallResult, InstallProgress> result, InstallProgress installProgress, PackageOperationModel packageOperation)
+        private void OnPackageInstallProgress(IAsyncOperationWithProgress<InstallResult, InstallProgress> result, InstallProgress progress, PackageOperationModel item)
         {
-            if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Normal)
+            UpdateProgress(item, () =>
             {
-                switch (installProgress.State)
+                if (progress.State is PackageInstallProgressState.Finished)
                 {
-                    // 处于等待中状态
-                    case PackageInstallProgressState.Queued:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageInstallProgressState = installProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于下载中状态
-                    case PackageInstallProgressState.Downloading:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageInstallProgressState = installProgress.State;
-                                    packageOperation.PackageOperationProgress = Math.Round(installProgress.DownloadProgress * 100, 2);
-                                    packageOperation.DownloadedFileSize = installProgress.BytesDownloaded;
-                                    packageOperation.TotalFileSize = installProgress.BytesRequired;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于安装中状态
-                    case PackageInstallProgressState.Installing:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageInstallProgressState = installProgress.State;
-                                    packageOperation.PackageOperationProgress = 100;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于安装完成后等待其他操作状态
-                    case PackageInstallProgressState.PostInstall:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageInstallProgressState = installProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
+                    return;
                 }
-            }
+                item.PackageInstallProgressState = progress.State;
+                if (progress.State is PackageInstallProgressState.Downloading)
+                {
+                    item.PackageOperationProgress = Math.Round(progress.DownloadProgress * 100, 2);
+                    item.DownloadedFileSize = progress.BytesDownloaded;
+                    item.TotalFileSize = progress.BytesRequired;
+                }
+                else if (progress.State is PackageInstallProgressState.Installing)
+                {
+                    item.PackageOperationProgress = 100;
+                }
+            });
         }
 
-        /// <summary>
-        /// 更新应用卸载进度
-        /// </summary>
-        private void OnPackageUninstallProgress(IAsyncOperationWithProgress<UninstallResult, UninstallProgress> result, UninstallProgress uninstallProgress, PackageOperationModel packageOperation)
+        private void OnPackageUninstallProgress(IAsyncOperationWithProgress<UninstallResult, UninstallProgress> result, UninstallProgress progress, PackageOperationModel item)
         {
-            if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Normal)
+            UpdateProgress(item, () =>
             {
-                switch (uninstallProgress.State)
+                if (progress.State is not PackageUninstallProgressState.Finished)
                 {
-                    // 处于等待中状态
-                    case PackageUninstallProgressState.Queued:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageUninstallProgressState = uninstallProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于卸载中状态
-                    case PackageUninstallProgressState.Uninstalling:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageUninstallProgressState = uninstallProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于卸载完成后等待其他操作状态
-                    case PackageUninstallProgressState.PostUninstall:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageUninstallProgressState = uninstallProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
+                    item.PackageUninstallProgressState = progress.State;
                 }
-            }
+            });
         }
 
-        /// <summary>
-        /// 更新应用修复进度
-        /// </summary>
-        private void OnPackageRepairProgress(IAsyncOperationWithProgress<RepairResult, RepairProgress> result, RepairProgress repairProgress, PackageOperationModel packageOperation)
+        private void OnPackageRepairProgress(IAsyncOperationWithProgress<RepairResult, RepairProgress> result, RepairProgress progress, PackageOperationModel item)
         {
-            if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Normal)
+            UpdateProgress(item, () =>
             {
-                switch (repairProgress.State)
+                if (progress.State is not PackageRepairProgressState.Finished)
                 {
-                    // 处于等待中状态
-                    case PackageRepairProgressState.Queued:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageRepairProgressState = repairProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于修复中状态
-                    case PackageRepairProgressState.Repairing:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageRepairProgressState = repairProgress.State;
-                                    packageOperation.PackageOperationProgress = Math.Round(repairProgress.RepairCompletionProgress * 100, 2);
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于修复完成后等待其他操作状态
-                    case PackageRepairProgressState.PostRepair:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageRepairProgressState = repairProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
-                    // 处于修复完成状态
-                    case PackageRepairProgressState.Finished:
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageRepairProgressState = repairProgress.State;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            });
-                            break;
-                        }
+                    item.PackageRepairProgressState = progress.State;
+                    if (progress.State is PackageRepairProgressState.Repairing)
+                    {
+                        item.PackageOperationProgress = Math.Round(progress.RepairCompletionProgress * 100, 2);
+                    }
                 }
-            }
+            });
+        }
+
+        // 最终状态只由异步操作结果决定，忽略延迟送达的进度回调。
+        private void UpdateProgress(PackageOperationModel packageOperationItem, Action update)
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                lock (PackageOperationLock)
+                {
+                    // 进度通知可能早已排队，实际执行时任务却已结束。必须在 UI 回调内再次检查，
+                    // 防止迟到的进度把已完成或失败的任务改回进行中。
+                    if (packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Normal && !IsFinished(packageOperationItem))
+                    {
+                        update();
+                    }
+                }
+            });
         }
 
         #endregion 第六部分：挂载事件处理
@@ -770,396 +493,116 @@ namespace GetStoreApp.Views.Pages
         /// </summary>
         internal async Task AddTaskAsync(PackageOperationModel packageOperation)
         {
-            if (packageOperation is null)
+            if (packageOperation is null || !Enum.IsDefined(packageOperation.PackageOperationKind) || !TryAddPackageOperation(packageOperation))
             {
                 return;
             }
 
+            bool canceled;
+            bool reboot = false;
+            WinGetOperationKind winGetOperationKind;
+            string failure;
             switch (packageOperation.PackageOperationKind)
             {
-                // 添加下载任务
                 case PackageOperationKind.Download:
                     {
-                        bool isExisted = AddPackageOperationTask(packageOperation);
-
-                        if (!isExisted)
-                        {
-                            (bool result, bool isCanceled, DownloadResult downloadResult, Exception exception) = await DownloadPackageAsync(packageOperation);
-
-                            if (result)
-                            {
-                                // 存在下载结果
-                                if (downloadResult is not null)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        packageOperation.PackageDownloadProgressState = PackageDownloadProgressState.Finished;
-                                        packageOperation.PackageOperationProgress = 100;
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                // 下载任务已取消
-                                if (isCanceled)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        PackageOperationCollection.Remove(packageOperation);
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-                                }
-                            }
-
-                            // 更新错误操作内容
-                            string packageOperationFailedContent = await GenerateDownloadPackageOperationFailedContentAsync(result, downloadResult, isCanceled, exception);
-                            if (!string.IsNullOrEmpty(packageOperationFailedContent))
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageOperationResultKind = PackageOperationResultKind.Failed;
-                                    packageOperation.PackageOperationFailedContent = packageOperationFailedContent;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            }
-
-                            ShowTaskCompletedNotification();
-                        }
+                        (bool result, bool isCanceled, DownloadResult outcome, Exception exception) = await DownloadPackageAsync(packageOperation);
+                        canceled = isCanceled;
+                        winGetOperationKind = WinGetOperationKind.SearchDownload;
+                        // 这五类操作都要分别判断调用是否成功、用户是否取消和 WinGet 的业务状态。
+                        // 未抛出异常仍可能返回失败状态，取消则单独处理，避免显示失败详情。
+                        bool success = result && !canceled && outcome?.Status is DownloadResultStatus.Ok;
+                        failure = success || canceled ? null : GetDownloadFailure(outcome, exception);
                         break;
                     }
-                // 添加安装任务
                 case PackageOperationKind.Install:
                     {
-                        bool isExisted = AddPackageOperationTask(packageOperation);
-
-                        if (!isExisted)
-                        {
-                            (bool result, bool isCanceled, InstallResult installResult, Exception exception) = await InstallPackageAsync(packageOperation);
-
-                            if (result)
-                            {
-                                // 存在安装结果
-                                if (installResult is not null)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        packageOperation.PackageInstallProgressState = PackageInstallProgressState.Finished;
-                                        packageOperation.PackageOperationProgress = 100;
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-
-                                    // 安装成功，检测是否需要重启设备完成应用的安装，如果是，询问用户是否需要重启设备
-                                    if (installResult.Status is InstallResultStatus.Ok && installResult.RebootRequired)
-                                    {
-                                        ContentDialogResult contentDialogResult = await MainWindow.Current.ShowDialogAsync(new RebootDialog(WinGetOperationKind.SearchInstall, packageOperation.SearchApps.AppName));
-
-                                        if (contentDialogResult is ContentDialogResult.Primary)
-                                        {
-                                            await RestartPCAsync();
-                                        }
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                // 安装任务已取消
-                                if (isCanceled)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        PackageOperationCollection.Remove(packageOperation);
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-                                }
-                            }
-
-                            // 更新错误操作内容
-                            string packageOperationFailedContent = await GenerateInstallPackageOperationFailedContentAsync(result, installResult, isCanceled, exception);
-                            if (!string.IsNullOrEmpty(packageOperationFailedContent))
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageOperationResultKind = PackageOperationResultKind.Failed;
-                                    packageOperation.PackageOperationFailedContent = packageOperationFailedContent;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            }
-
-                            ShowTaskCompletedNotification();
-                        }
+                        (bool result, bool isCanceled, InstallResult outcome, Exception exception) = await InstallPackageAsync(packageOperation);
+                        canceled = isCanceled;
+                        winGetOperationKind = WinGetOperationKind.SearchInstall;
+                        bool success = result && !canceled && outcome?.Status is InstallResultStatus.Ok;
+                        reboot = success && outcome.RebootRequired;
+                        failure = success || canceled ? null : GetInstallFailure(outcome, exception);
                         break;
                     }
-                // 添加卸载任务
                 case PackageOperationKind.Uninstall:
                     {
-                        bool isExisted = AddPackageOperationTask(packageOperation);
-
-                        if (!isExisted)
-                        {
-                            (bool result, bool isCanceled, UninstallResult uninstallResult, Exception exception) = await UninstallPackageAsync(packageOperation);
-                            InstalledAppsPackageOperationEvent?.Invoke(result, isCanceled, packageOperation.InstalledApps, uninstallResult);
-
-                            // 应用包操作成功
-                            if (result)
-                            {
-                                // 存在卸载结果
-                                if (uninstallResult is not null)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        packageOperation.PackageUninstallProgressState = PackageUninstallProgressState.Finished;
-                                        packageOperation.PackageOperationProgress = 100;
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-
-                                    // 卸载成功，检测是否需要重启设备完成应用的卸载，如果是，询问用户是否需要重启设备
-                                    if (uninstallResult.Status is UninstallResultStatus.Ok && uninstallResult.RebootRequired)
-                                    {
-                                        ContentDialogResult contentDialogResult = await MainWindow.Current.ShowDialogAsync(new RebootDialog(WinGetOperationKind.Uninstall, packageOperation.InstalledApps.AppName));
-
-                                        if (contentDialogResult is ContentDialogResult.Primary)
-                                        {
-                                            await RestartPCAsync();
-                                        }
-                                    }
-                                }
-                            }
-
-                            // 更新错误操作内容
-                            string packageOperationFailedContent = await GenerateUninstallPackageOperationFailedContentAsync(result, uninstallResult, isCanceled, exception);
-                            if (!string.IsNullOrEmpty(packageOperationFailedContent))
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageOperationResultKind = PackageOperationResultKind.Failed;
-                                    packageOperation.PackageOperationFailedContent = packageOperationFailedContent;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            }
-
-                            ShowTaskCompletedNotification();
-                        }
+                        (bool result, bool isCanceled, UninstallResult outcome, Exception exception) = await UninstallPackageAsync(packageOperation);
+                        canceled = isCanceled;
+                        winGetOperationKind = WinGetOperationKind.Uninstall;
+                        bool success = result && !canceled && outcome?.Status is UninstallResultStatus.Ok;
+                        InstalledAppsPackageOperationEvent?.Invoke(success, canceled, packageOperation.InstalledApps, outcome);
+                        reboot = success && outcome.RebootRequired;
+                        failure = success || canceled ? null : GetUninstallFailure(outcome, exception);
                         break;
                     }
-                // 添加修复任务
                 case PackageOperationKind.Repair:
                     {
-                        bool isExisted = AddPackageOperationTask(packageOperation);
-
-                        if (!isExisted)
-                        {
-                            (bool result, bool isCanceled, RepairResult repairResult, Exception exception) = await RepairPackageAsync(packageOperation);
-
-                            // 应用包操作成功
-                            if (result)
-                            {
-                                // 存在修复结果
-                                if (repairResult is not null)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        packageOperation.PackageRepairProgressState = PackageRepairProgressState.Finished;
-                                        packageOperation.PackageOperationProgress = 100;
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-
-                                    // 修复成功，检测是否需要重启设备完成应用的修复，如果是，询问用户是否需要重启设备
-                                    if (repairResult.Status is RepairResultStatus.Ok && repairResult.RebootRequired)
-                                    {
-                                        ContentDialogResult contentDialogResult = await MainWindow.Current.ShowDialogAsync(new RebootDialog(WinGetOperationKind.SearchRepair, packageOperation.InstalledApps.AppName));
-
-                                        if (contentDialogResult is ContentDialogResult.Primary)
-                                        {
-                                            await RestartPCAsync();
-                                        }
-                                    }
-                                }
-                            }
-
-                            // 更新错误操作内容
-                            string packageOperationFailedContent = await GenerateRepairPackageOperationFailedContentAsync(result, repairResult, isCanceled, exception);
-                            if (!string.IsNullOrEmpty(packageOperationFailedContent))
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageOperationResultKind = PackageOperationResultKind.Failed;
-                                    packageOperation.PackageOperationFailedContent = packageOperationFailedContent;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            }
-
-                            ShowTaskCompletedNotification();
-                        }
+                        (bool result, bool isCanceled, RepairResult outcome, Exception exception) = await RepairPackageAsync(packageOperation);
+                        canceled = isCanceled;
+                        winGetOperationKind = WinGetOperationKind.SearchRepair;
+                        bool success = result && !canceled && outcome?.Status is RepairResultStatus.Ok;
+                        reboot = success && outcome.RebootRequired;
+                        failure = success || canceled ? null : GetRepairFailure(outcome, exception);
                         break;
                     }
-                // 添加更新任务
                 case PackageOperationKind.Upgrade:
                     {
-                        bool isExisted = AddPackageOperationTask(packageOperation);
-
-                        if (!isExisted)
-                        {
-                            (bool result, bool isCanceled, InstallResult installResult, Exception exception) = await UpgradePackageAsync(packageOperation);
-                            UpgradeAppsPackageOperationEvent.Invoke(result, isCanceled, packageOperation.UpgradableApps, installResult);
-
-                            if (result)
-                            {
-                                // 存在更新结果
-                                if (installResult is not null)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        packageOperation.PackageInstallProgressState = PackageInstallProgressState.Finished;
-                                        packageOperation.PackageOperationProgress = 100;
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-
-                                    // 安装成功，检测是否需要重启设备完成应用的更新，如果是，询问用户是否需要重启设备
-                                    if (installResult.Status is InstallResultStatus.Ok && installResult.RebootRequired)
-                                    {
-                                        ContentDialogResult contentDialogResult = await MainWindow.Current.ShowDialogAsync(new RebootDialog(WinGetOperationKind.Upgrade, packageOperation.UpgradableApps.AppName));
-
-                                        if (contentDialogResult is ContentDialogResult.Primary)
-                                        {
-                                            await RestartPCAsync();
-                                        }
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                // 安装任务已取消
-                                if (isCanceled)
-                                {
-                                    PackageOperationLock.Enter();
-                                    try
-                                    {
-                                        PackageOperationCollection.Remove(packageOperation);
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                    }
-                                    finally
-                                    {
-                                        PackageOperationLock.Exit();
-                                    }
-                                }
-                            }
-
-                            // 更新错误操作内容
-                            string packageOperationFailedContent = await GenerateUpgradePackageOperationFailedContentAsync(result, installResult, isCanceled, exception);
-                            if (!string.IsNullOrEmpty(packageOperationFailedContent))
-                            {
-                                PackageOperationLock.Enter();
-                                try
-                                {
-                                    packageOperation.PackageOperationResultKind = PackageOperationResultKind.Failed;
-                                    packageOperation.PackageOperationFailedContent = packageOperationFailedContent;
-                                }
-                                catch (Exception e)
-                                {
-                                    ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-                                }
-                                finally
-                                {
-                                    PackageOperationLock.Exit();
-                                }
-                            }
-
-                            ShowTaskCompletedNotification();
-                        }
+                        (bool result, bool isCanceled, InstallResult outcome, Exception exception) = await UpgradePackageAsync(packageOperation);
+                        canceled = isCanceled;
+                        winGetOperationKind = WinGetOperationKind.Upgrade;
+                        bool success = result && !canceled && outcome?.Status is InstallResultStatus.Ok;
+                        UpgradeAppsPackageOperationEvent?.Invoke(success, canceled, packageOperation.UpgradableApps, outcome);
+                        reboot = success && outcome.RebootRequired;
+                        failure = success || canceled ? null : GetUpgradeFailure(outcome, exception);
                         break;
                     }
+                default:
+                    return;
+            }
+
+            lock (PackageOperationLock)
+            {
+                if (canceled)
+                {
+                    PackageOperationCollection.Remove(packageOperation);
+                    return;
+                }
+
+                // 进度到达终点表示本次操作已结束，成功与否由结果字段区分。
+                // 同时设置对应操作的结束状态，供列表刷新和重试判断使用。
+                packageOperation.PackageOperationProgress = 100;
+                packageOperation.PackageOperationFailedContent = failure ?? string.Empty;
+                packageOperation.PackageOperationResultKind = failure is null ? PackageOperationResultKind.Normal : PackageOperationResultKind.Failed;
+                switch (packageOperation.PackageOperationKind)
+                {
+                    case PackageOperationKind.Download:
+                        {
+                            packageOperation.PackageDownloadProgressState = PackageDownloadProgressState.Finished;
+                            break;
+                        }
+                    case PackageOperationKind.Install or PackageOperationKind.Upgrade:
+                        {
+                            packageOperation.PackageInstallProgressState = PackageInstallProgressState.Finished;
+                            break;
+                        }
+                    case PackageOperationKind.Uninstall:
+                        {
+                            packageOperation.PackageUninstallProgressState = PackageUninstallProgressState.Finished;
+                            break;
+                        }
+                    case PackageOperationKind.Repair:
+                        {
+                            packageOperation.PackageRepairProgressState = PackageRepairProgressState.Finished;
+                            break;
+                        }
+                }
+            }
+
+            ShowTaskCompletedNotification();
+            if (reboot && await MainWindow.Current.ShowDialogAsync(new RebootDialog(winGetOperationKind, packageOperation.AppName)) is ContentDialogResult.Primary)
+            {
+                await RestartPCAsync();
             }
         }
 
@@ -1269,6 +712,10 @@ namespace GetStoreApp.Views.Pages
                     try
                     {
                         packageOperation.PackageDownloadProgress = downloadPackageWithProgress;
+                        if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Cancel)
+                        {
+                            downloadPackageWithProgress.Cancel();
+                        }
                     }
                     catch (Exception e)
                     {
@@ -1284,7 +731,7 @@ namespace GetStoreApp.Views.Pages
                     return ValueTuple.Create<bool, bool, DownloadResult, Exception>(true, false, await downloadPackageWithProgress, null);
                 }
                 // 任务已取消
-                catch (TaskCanceledException e)
+                catch (OperationCanceledException e)
                 {
                     return ValueTuple.Create<bool, bool, DownloadResult, Exception>(false, true, null, e);
                 }
@@ -1319,6 +766,10 @@ namespace GetStoreApp.Views.Pages
                     try
                     {
                         packageOperation.PackageInstallProgress = installPackageWithProgress;
+                        if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Cancel)
+                        {
+                            installPackageWithProgress.Cancel();
+                        }
                     }
                     catch (Exception e)
                     {
@@ -1334,7 +785,7 @@ namespace GetStoreApp.Views.Pages
                     return ValueTuple.Create<bool, bool, InstallResult, Exception>(true, false, await installPackageWithProgress, null);
                 }
                 // 任务已取消
-                catch (TaskCanceledException e)
+                catch (OperationCanceledException e)
                 {
                     return ValueTuple.Create<bool, bool, InstallResult, Exception>(false, true, null, e);
                 }
@@ -1369,6 +820,10 @@ namespace GetStoreApp.Views.Pages
                     try
                     {
                         packageOperation.PackageUninstallProgress = uninstallPackageWithProgress;
+                        if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Cancel)
+                        {
+                            uninstallPackageWithProgress.Cancel();
+                        }
                     }
                     catch (Exception e)
                     {
@@ -1384,7 +839,7 @@ namespace GetStoreApp.Views.Pages
                     return ValueTuple.Create<bool, bool, UninstallResult, Exception>(true, false, await uninstallPackageWithProgress, null);
                 }
                 // 任务已取消
-                catch (TaskCanceledException e)
+                catch (OperationCanceledException e)
                 {
                     return ValueTuple.Create<bool, bool, UninstallResult, Exception>(false, true, null, e);
                 }
@@ -1419,6 +874,10 @@ namespace GetStoreApp.Views.Pages
                     try
                     {
                         packageOperation.PackageRepairProgress = repairPackageWithProgress;
+                        if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Cancel)
+                        {
+                            repairPackageWithProgress.Cancel();
+                        }
                     }
                     catch (Exception e)
                     {
@@ -1434,7 +893,7 @@ namespace GetStoreApp.Views.Pages
                     return ValueTuple.Create<bool, bool, RepairResult, Exception>(true, false, await repairPackageWithProgress, null);
                 }
                 // 任务已取消
-                catch (TaskCanceledException e)
+                catch (OperationCanceledException e)
                 {
                     return ValueTuple.Create<bool, bool, RepairResult, Exception>(false, true, null, e);
                 }
@@ -1469,6 +928,10 @@ namespace GetStoreApp.Views.Pages
                     try
                     {
                         packageOperation.PackageInstallProgress = upgradePackageWithProgress;
+                        if (packageOperation.PackageOperationResultKind is PackageOperationResultKind.Cancel)
+                        {
+                            upgradePackageWithProgress.Cancel();
+                        }
                     }
                     catch (Exception e)
                     {
@@ -1484,7 +947,7 @@ namespace GetStoreApp.Views.Pages
                     return ValueTuple.Create<bool, bool, InstallResult, Exception>(true, false, await upgradePackageWithProgress, null);
                 }
                 // 任务已取消
-                catch (TaskCanceledException e)
+                catch (OperationCanceledException e)
                 {
                     return ValueTuple.Create<bool, bool, InstallResult, Exception>(false, true, null, e);
                 }
@@ -1497,791 +960,99 @@ namespace GetStoreApp.Views.Pages
             });
         }
 
-        /// <summary>
-        /// 更新下载应用包错误内容
-        /// </summary>
-        private async Task<string> GenerateDownloadPackageOperationFailedContentAsync(bool result, DownloadResult downloadResult, bool isCanceled, Exception exception)
+        private string FormatFailure(string title, string reasonFormat, string detailFormat, string codeFormat, string reason, Exception error)
         {
-            string packageOperationFailedContent = string.Empty;
-            if (downloadResult is not null)
-            {
-                if (result)
-                {
-                    switch (downloadResult.Status)
-                    {
-                        // 被策略阻止
-                        case DownloadResultStatus.BlockedByPolicy:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadBlockedByPolicyString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadBlockedByPolicyString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 数据源错误
-                        case DownloadResultStatus.CatalogError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadCatalogErrorString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadCatalogErrorString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 内部错误
-                        case DownloadResultStatus.InternalError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadInternalErrorString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadInternalErrorString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 非法错误
-                        case DownloadResultStatus.InvalidOptions:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadInvalidOptionsString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadInvalidOptionsString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 下载错误
-                        case DownloadResultStatus.DownloadError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadErrorString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadErrorString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 清单错误
-                        case DownloadResultStatus.ManifestError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadManifestErrorString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadManifestErrorString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 没有合适的应用安装包
-                        case DownloadResultStatus.NoApplicableInstallers:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadNoApplicableInstallersString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadNoApplicableInstallersString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                        // 未接受许可协议
-                        case DownloadResultStatus.PackageAgreementsNotAccepted:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageDownloadFailedContentList =
-                                    [
-                                        PackageDownloadFailedContent1String,
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadAgreementsNotAcceptedString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadAgreementsNotAcceptedString, downloadResult.ExtendedErrorCode.Message),
-                                        downloadResult.ExtendedErrorCode is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", downloadResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                                });
-                                break;
-                            }
-                    }
-                }
-                // 应用包操作失败
-                else
-                {
-                    if (!isCanceled)
-                    {
-                        packageOperationFailedContent = await Task.Run(() =>
-                        {
-                            List<string> packageDownloadFailedContentList =
-                            [
-                                PackageDownloadFailedContent1String,
-                                exception is not null ? string.Format(PackageDownloadFailedContent2String, WinGetPackageDownloadOtherErrorString) : string.Format(PackageDownloadFailedContent3String, WinGetPackageDownloadOtherErrorString, exception.Message),
-                                exception is not null ? string.Format(PackageDownloadFailedContent4String, string.Format("0x{0:X8}", exception.HResult)) : NotAvailableString
-                            ];
-                            return string.Join(Environment.NewLine, packageDownloadFailedContentList);
-                        });
-                    }
-                }
-            }
-            return packageOperationFailedContent;
+            // WinGet 可能只返回业务错误码而没有扩展异常。保留业务失败原因，
+            // 异常对象存在时才读取 HRESULT，缺少详情时仍能正常生成提示。
+            string description = string.IsNullOrEmpty(error?.Message) ? string.Format(reasonFormat, reason) : string.Format(detailFormat, reason, error.Message);
+            string code = error is null ? NotAvailableString : string.Format(codeFormat, $"0x{error.HResult:X8}");
+            return string.Join(Environment.NewLine, title, description, code);
         }
 
-        /// <summary>
-        /// 更新安装应用包错误内容
-        /// </summary>
-        private async Task<string> GenerateInstallPackageOperationFailedContentAsync(bool result, InstallResult installResult, bool isCanceled, Exception exception)
+        private string GetDownloadFailure(DownloadResult outcome, Exception exception)
         {
-            string packageOperationFailedContent = string.Empty;
-            if (installResult is not null)
+            string reason = outcome?.Status switch
             {
-                if (result)
-                {
-                    switch (installResult.Status)
-                    {
-                        // 被组策略阻止
-                        case InstallResultStatus.BlockedByPolicy:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallBlockedByPolicyString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallBlockedByPolicyString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 数据源错误
-                        case InstallResultStatus.CatalogError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallCatalogErrorString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallCatalogErrorString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 内部错误
-                        case InstallResultStatus.InternalError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallInternalErrorString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallInternalErrorString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 非法错误
-                        case InstallResultStatus.InvalidOptions:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallInvalidOptionsString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallInvalidOptionsString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 下载错误
-                        case InstallResultStatus.DownloadError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallDownloadErrorString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallDownloadErrorString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 安装错误
-                        case InstallResultStatus.InstallError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallErrorString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallErrorString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 清单错误
-                        case InstallResultStatus.ManifestError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallManifestErrorString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallManifestErrorString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 没有合适的应用安装包
-                        case InstallResultStatus.NoApplicableInstallers:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallNoApplicableInstallersString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallNoApplicableInstallersString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 未接受许可协议
-                        case InstallResultStatus.PackageAgreementsNotAccepted:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageInstallFailedContentList =
-                                    [
-                                        PackageInstallFailedContent1String,
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallAgreementsNotAcceptedString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallAgreementsNotAcceptedString, installResult.ExtendedErrorCode.Message),
-                                        installResult.ExtendedErrorCode is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                                });
-                                break;
-                            }
-                    }
-                }
-                else
-                {
-                    if (!isCanceled)
-                    {
-                        packageOperationFailedContent = await Task.Run(() =>
-                        {
-                            List<string> packageInstallFailedContentList =
-                            [
-                                PackageInstallFailedContent1String,
-                                exception is not null ? string.Format(PackageInstallFailedContent2String, WinGetPackageInstallOtherErrorString) : string.Format(PackageInstallFailedContent3String, WinGetPackageInstallOtherErrorString, exception.Message),
-                                exception is not null ? string.Format(PackageInstallFailedContent4String, string.Format("0x{0:X8}", exception.HResult)) : NotAvailableString
-                            ];
-                            return string.Join(Environment.NewLine, packageInstallFailedContentList);
-                        });
-                    }
-                }
-            }
-
-            return packageOperationFailedContent;
+                DownloadResultStatus.BlockedByPolicy => WinGetPackageDownloadBlockedByPolicyString,
+                DownloadResultStatus.CatalogError => WinGetPackageDownloadCatalogErrorString,
+                DownloadResultStatus.InternalError => WinGetPackageDownloadInternalErrorString,
+                DownloadResultStatus.InvalidOptions => WinGetPackageDownloadInvalidOptionsString,
+                DownloadResultStatus.DownloadError => WinGetPackageDownloadErrorString,
+                DownloadResultStatus.ManifestError => WinGetPackageDownloadManifestErrorString,
+                DownloadResultStatus.NoApplicableInstallers => WinGetPackageDownloadNoApplicableInstallersString,
+                DownloadResultStatus.PackageAgreementsNotAccepted => WinGetPackageDownloadAgreementsNotAcceptedString,
+                _ => WinGetPackageDownloadOtherErrorString
+            };
+            return FormatFailure(PackageDownloadFailedContent1String, PackageDownloadFailedContent2String, PackageDownloadFailedContent3String, PackageDownloadFailedContent4String, reason, outcome?.ExtendedErrorCode ?? exception);
         }
 
-        /// <summary>
-        /// 更新卸载应用包错误内容
-        /// </summary>
-        private async Task<string> GenerateUninstallPackageOperationFailedContentAsync(bool result, UninstallResult uninstallResult, bool isCanceled, Exception exception)
+        private string GetInstallFailure(InstallResult outcome, Exception exception)
         {
-            string packageOperationFailedContent = string.Empty;
-            if (uninstallResult is not null)
+            string reason = outcome?.Status switch
             {
-                if (result)
-                {
-                    switch (uninstallResult.Status)
-                    {
-                        // 被组策略阻止
-                        case UninstallResultStatus.BlockedByPolicy:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageUninstallFailedContentList =
-                                    [
-                                        PackageUninstallFailedContent1String,
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallBlockedByPolicyString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallBlockedByPolicyString, uninstallResult.ExtendedErrorCode.Message),
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 数据源错误
-                        case UninstallResultStatus.CatalogError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageUninstallFailedContentList =
-                                    [
-                                        PackageUninstallFailedContent1String,
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallCatalogErrorString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallCatalogErrorString, uninstallResult.ExtendedErrorCode.Message),
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 内部错误
-                        case UninstallResultStatus.InternalError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageUninstallFailedContentList =
-                                    [
-                                        PackageUninstallFailedContent1String,
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallInternalErrorString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallInternalErrorString, uninstallResult.ExtendedErrorCode.Message),
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 非法错误
-                        case UninstallResultStatus.InvalidOptions:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageUninstallFailedContentList =
-                                    [
-                                        PackageUninstallFailedContent1String,
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallInvalidOptionsString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallInvalidOptionsString, uninstallResult.ExtendedErrorCode.Message),
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 卸载错误
-                        case UninstallResultStatus.UninstallError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageUninstallFailedContentList =
-                                    [
-                                        PackageUninstallFailedContent1String,
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallErrorString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallErrorString, uninstallResult.ExtendedErrorCode.Message),
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                                });
-                                break;
-                            }
-                        // 清单错误
-                        case UninstallResultStatus.ManifestError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageUninstallFailedContentList =
-                                    [
-                                        PackageUninstallFailedContent1String,
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallManifestErrorString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallManifestErrorString, uninstallResult.ExtendedErrorCode.Message),
-                                        uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                                });
-                                break;
-                            }
-                    }
-                }
-                // 应用包操作失败
-                else
-                {
-                    if (!isCanceled)
-                    {
-                        packageOperationFailedContent = await Task.Run(() =>
-                        {
-                            List<string> packageUninstallFailedContentList =
-                            [
-                                PackageUninstallFailedContent1String,
-                                uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent2String, WinGetPackageUninstallOtherErrorString) : string.Format(PackageUninstallFailedContent3String, WinGetPackageUninstallOtherErrorString, uninstallResult.ExtendedErrorCode.Message),
-                                uninstallResult.ExtendedErrorCode is not null ? string.Format(PackageUninstallFailedContent4String, string.Format("0x{0:X8}", uninstallResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                            ];
-                            return string.Join(Environment.NewLine, packageUninstallFailedContentList);
-                        });
-                    }
-                }
-            }
-            return packageOperationFailedContent;
+                InstallResultStatus.BlockedByPolicy => WinGetPackageInstallBlockedByPolicyString,
+                InstallResultStatus.CatalogError => WinGetPackageInstallCatalogErrorString,
+                InstallResultStatus.InternalError => WinGetPackageInstallInternalErrorString,
+                InstallResultStatus.InvalidOptions => WinGetPackageInstallInvalidOptionsString,
+                InstallResultStatus.DownloadError => WinGetPackageInstallDownloadErrorString,
+                InstallResultStatus.InstallError => WinGetPackageInstallErrorString,
+                InstallResultStatus.ManifestError => WinGetPackageInstallManifestErrorString,
+                InstallResultStatus.NoApplicableInstallers => WinGetPackageInstallNoApplicableInstallersString,
+                InstallResultStatus.PackageAgreementsNotAccepted => WinGetPackageInstallAgreementsNotAcceptedString,
+                _ => WinGetPackageInstallOtherErrorString
+            };
+            return FormatFailure(PackageInstallFailedContent1String, PackageInstallFailedContent2String, PackageInstallFailedContent3String, PackageInstallFailedContent4String, reason, outcome?.ExtendedErrorCode ?? exception);
         }
 
-        /// <summary>
-        /// 更新修复应用包错误内容
-        /// </summary>
-        private async Task<string> GenerateRepairPackageOperationFailedContentAsync(bool result, RepairResult repairResult, bool isCanceled, Exception exception)
+        private string GetUninstallFailure(UninstallResult outcome, Exception exception)
         {
-            string packageOperationFailedContent = string.Empty;
-            if (repairResult is not null)
+            string reason = outcome?.Status switch
             {
-                if (result)
-                {
-                    switch (repairResult.Status)
-                    {
-                        // 被组策略阻止
-                        case RepairResultStatus.BlockedByPolicy:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairBlockedByPolicyString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairBlockedByPolicyString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 数据源错误
-                        case RepairResultStatus.CatalogError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairCatalogErrorString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairCatalogErrorString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 内部错误
-                        case RepairResultStatus.InternalError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairInternalErrorString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairInternalErrorString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 非法错误
-                        case RepairResultStatus.InvalidOptions:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairInvalidOptionsString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairInvalidOptionsString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 修复错误
-                        case RepairResultStatus.RepairError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairErrorString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairErrorString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 清单错误
-                        case RepairResultStatus.ManifestError:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairManifestErrorString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairManifestErrorString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 没有合适的应用修复包
-                        case RepairResultStatus.NoApplicableRepairer:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairNoApplicableRepairerString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairNoApplicableRepairerString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                        // 未接受许可协议
-                        case RepairResultStatus.PackageAgreementsNotAccepted:
-                            {
-                                packageOperationFailedContent = await Task.Run(() =>
-                                {
-                                    List<string> packageRepairFailedContentList =
-                                    [
-                                        PackageRepairFailedContent1String,
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairAgreementsNotAcceptedString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairAgreementsNotAcceptedString, repairResult.ExtendedErrorCode.Message),
-                                        repairResult.ExtendedErrorCode is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", repairResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                    ];
-                                    return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                                });
-                                break;
-                            }
-                    }
-                }
-                // 应用包操作失败
-                else
-                {
-                    if (!isCanceled)
-                    {
-                        packageOperationFailedContent = await Task.Run(() =>
-                        {
-                            List<string> packageRepairFailedContentList =
-                            [
-                                PackageRepairFailedContent1String,
-                                exception is not null ? string.Format(PackageRepairFailedContent2String, WinGetPackageRepairOtherErrorString) : string.Format(PackageRepairFailedContent3String, WinGetPackageRepairOtherErrorString, exception.Message),
-                                exception is not null ? string.Format(PackageRepairFailedContent4String, string.Format("0x{0:X8}", exception.HResult)) : NotAvailableString
-                            ];
-                            return string.Join(Environment.NewLine, packageRepairFailedContentList);
-                        });
-                    }
-                }
-            }
-            return packageOperationFailedContent;
+                UninstallResultStatus.BlockedByPolicy => WinGetPackageUninstallBlockedByPolicyString,
+                UninstallResultStatus.CatalogError => WinGetPackageUninstallCatalogErrorString,
+                UninstallResultStatus.InternalError => WinGetPackageUninstallInternalErrorString,
+                UninstallResultStatus.InvalidOptions => WinGetPackageUninstallInvalidOptionsString,
+                UninstallResultStatus.UninstallError => WinGetPackageUninstallErrorString,
+                UninstallResultStatus.ManifestError => WinGetPackageUninstallManifestErrorString,
+                _ => WinGetPackageUninstallOtherErrorString
+            };
+            return FormatFailure(PackageUninstallFailedContent1String, PackageUninstallFailedContent2String, PackageUninstallFailedContent3String, PackageUninstallFailedContent4String, reason, outcome?.ExtendedErrorCode ?? exception);
         }
 
-        /// <summary>
-        /// 更新修复应用包错误内容
-        /// </summary>
-        private async Task<string> GenerateUpgradePackageOperationFailedContentAsync(bool result, InstallResult installResult, bool isCanceled, Exception exception)
+        private string GetRepairFailure(RepairResult outcome, Exception exception)
         {
-            string packageOperationFailedContent = string.Empty;
-            if (installResult is not null)
+            string reason = outcome?.Status switch
             {
-                switch (installResult.Status)
-                {
-                    // 被组策略阻止
-                    case InstallResultStatus.BlockedByPolicy:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeBlockedByPolicyString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeBlockedByPolicyString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 数据源错误
-                    case InstallResultStatus.CatalogError:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeCatalogErrorString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeCatalogErrorString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 内部错误
-                    case InstallResultStatus.InternalError:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeInternalErrorString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeInternalErrorString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 非法错误
-                    case InstallResultStatus.InvalidOptions:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeInvalidOptionsString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeInvalidOptionsString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 下载错误
-                    case InstallResultStatus.DownloadError:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeDownloadErrorString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeDownloadErrorString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 安装错误
-                    case InstallResultStatus.InstallError:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeErrorString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeErrorString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 清单错误
-                    case InstallResultStatus.ManifestError:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeManifestErrorString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeManifestErrorString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 没有合适的应用安装包
-                    case InstallResultStatus.NoApplicableInstallers:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeNoApplicableInstallersString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeNoApplicableInstallersString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 没有合适的应用更新包
-                    case InstallResultStatus.NoApplicableUpgrade:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeNoApplicableUpgradeString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeNoApplicableUpgradeString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                    // 未接受许可协议
-                    case InstallResultStatus.PackageAgreementsNotAccepted:
-                        {
-                            packageOperationFailedContent = await Task.Run(() =>
-                            {
-                                List<string> packageUpgradeFailedContentList =
-                                [
-                                    PackageUpgradeFailedContent1String,
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeAgreementsNotAcceptedString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeAgreementsNotAcceptedString, installResult.ExtendedErrorCode.Message),
-                                    installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                                ];
-                                return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                            });
-                            break;
-                        }
-                }
-            }
-            // 应用包操作失败
-            else
+                RepairResultStatus.BlockedByPolicy => WinGetPackageRepairBlockedByPolicyString,
+                RepairResultStatus.CatalogError => WinGetPackageRepairCatalogErrorString,
+                RepairResultStatus.InternalError => WinGetPackageRepairInternalErrorString,
+                RepairResultStatus.InvalidOptions => WinGetPackageRepairInvalidOptionsString,
+                RepairResultStatus.RepairError => WinGetPackageRepairErrorString,
+                RepairResultStatus.ManifestError => WinGetPackageRepairManifestErrorString,
+                RepairResultStatus.NoApplicableRepairer => WinGetPackageRepairNoApplicableRepairerString,
+                RepairResultStatus.PackageAgreementsNotAccepted => WinGetPackageRepairAgreementsNotAcceptedString,
+                _ => WinGetPackageRepairOtherErrorString
+            };
+            return FormatFailure(PackageRepairFailedContent1String, PackageRepairFailedContent2String, PackageRepairFailedContent3String, PackageRepairFailedContent4String, reason, outcome?.ExtendedErrorCode ?? exception);
+        }
+
+        private string GetUpgradeFailure(InstallResult outcome, Exception exception)
+        {
+            string reason = outcome?.Status switch
             {
-                if (!isCanceled)
-                {
-                    packageOperationFailedContent = await Task.Run(() =>
-                    {
-                        List<string> packageUpgradeFailedContentList =
-                        [
-                            PackageUpgradeFailedContent1String,
-                            installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent2String, WinGetPackageUpgradeOtherErrorString) : string.Format(PackageUpgradeFailedContent3String, WinGetPackageUpgradeOtherErrorString, installResult.ExtendedErrorCode.Message),
-                            installResult.ExtendedErrorCode is not null ? string.Format(PackageUpgradeFailedContent4String, string.Format("0x{0:X8}", installResult.ExtendedErrorCode.HResult)) : NotAvailableString
-                        ];
-                        return string.Join(Environment.NewLine, packageUpgradeFailedContentList);
-                    });
-                }
-            }
-            return packageOperationFailedContent;
+                InstallResultStatus.BlockedByPolicy => WinGetPackageUpgradeBlockedByPolicyString,
+                InstallResultStatus.CatalogError => WinGetPackageUpgradeCatalogErrorString,
+                InstallResultStatus.InternalError => WinGetPackageUpgradeInternalErrorString,
+                InstallResultStatus.InvalidOptions => WinGetPackageUpgradeInvalidOptionsString,
+                InstallResultStatus.DownloadError => WinGetPackageUpgradeDownloadErrorString,
+                InstallResultStatus.InstallError => WinGetPackageUpgradeErrorString,
+                InstallResultStatus.ManifestError => WinGetPackageUpgradeManifestErrorString,
+                InstallResultStatus.NoApplicableInstallers => WinGetPackageUpgradeNoApplicableInstallersString,
+                InstallResultStatus.NoApplicableUpgrade => WinGetPackageUpgradeNoApplicableUpgradeString,
+                InstallResultStatus.PackageAgreementsNotAccepted => WinGetPackageUpgradeAgreementsNotAcceptedString,
+                _ => WinGetPackageUpgradeOtherErrorString
+            };
+            return FormatFailure(PackageUpgradeFailedContent1String, PackageUpgradeFailedContent2String, PackageUpgradeFailedContent3String, PackageUpgradeFailedContent4String, reason, outcome?.ExtendedErrorCode ?? exception);
         }
 
         /// <summary>
@@ -2324,63 +1095,43 @@ namespace GetStoreApp.Views.Pages
         /// <summary>
         /// 添加并检测任务是否已经存在，不存在则添加任务
         /// </summary>
-        private bool AddPackageOperationTask(PackageOperationModel packageOperation)
+        private bool TryAddPackageOperation(PackageOperationModel operation)
         {
-            bool isExisted = false;
-            PackageOperationLock.Enter();
-
-            try
+            lock (PackageOperationLock)
             {
-                foreach (PackageOperationModel packageOperationItem in PackageOperationCollection)
+                for (int i = PackageOperationCollection.Count - 1; i >= 0; i--)
                 {
-                    // 重复项添加时，移除已经完成的或删除已经失败的任务
-                    if (packageOperationItem.PackageOperationKind is PackageOperationKind.Download && (packageOperationItem.PackageDownloadProgressState is PackageDownloadProgressState.Finished || packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Failed))
+                    PackageOperationModel item = PackageOperationCollection[i];
+                    // 同一应用可以执行不同操作，也可能同时涉及多个版本。只有操作、应用和版本均匹配
+                    // 才算同一任务。仍在运行时拒绝重复提交，已结束时允许用本次重试替换旧记录。
+                    if (item.PackageOperationKind != operation.PackageOperationKind ||
+                        !string.Equals(item.AppID, operation.AppID, StringComparison.OrdinalIgnoreCase) ||
+                        !string.Equals(item.AppVersion, operation.AppVersion, StringComparison.OrdinalIgnoreCase))
                     {
-                        PackageOperationCollection.Remove(packageOperationItem);
-                        break;
+                        continue;
                     }
-                    else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Install && (packageOperationItem.PackageInstallProgressState is PackageInstallProgressState.Finished || packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Failed))
+                    if (!IsFinished(item))
                     {
-                        PackageOperationCollection.Remove(packageOperationItem);
-                        break;
+                        return false;
                     }
-                    else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Uninstall && (packageOperationItem.PackageUninstallProgressState is PackageUninstallProgressState.Finished || packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Failed))
-                    {
-                        PackageOperationCollection.Remove(packageOperationItem);
-                        break;
-                    }
-                    else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Repair && (packageOperationItem.PackageRepairProgressState is PackageRepairProgressState.Finished || packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Failed))
-                    {
-                        PackageOperationCollection.Remove(packageOperationItem);
-                        break;
-                    }
-                    else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Upgrade && (packageOperationItem.PackageInstallProgressState is PackageInstallProgressState.Finished || packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Failed))
-                    {
-                        PackageOperationCollection.Remove(packageOperationItem);
-                        break;
-                    }
-                    else if (string.Equals(packageOperation.AppID, packageOperationItem.AppID) && string.Equals(packageOperation.AppVersion, packageOperationItem.AppVersion) && Equals(packageOperation.PackageOperationKind, packageOperationItem.PackageOperationKind))
-                    {
-                        isExisted = true;
-                        break;
-                    }
+                    PackageOperationCollection.RemoveAt(i);
                 }
+                PackageOperationCollection.Add(operation);
+                return true;
+            }
+        }
 
-                if (!isExisted)
-                {
-                    PackageOperationCollection.Add(packageOperation);
-                }
-            }
-            catch (Exception e)
+        internal static bool IsFinished(PackageOperationModel packageOperationItem)
+        {
+            // 失败记录本身已是终态。正常记录还需读取对应操作的进度字段，安装和升级共用同一字段。
+            return packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Failed || (packageOperationItem.PackageOperationKind switch
             {
-                ExceptionAsVoidMarshaller.ConvertToUnmanaged(e);
-            }
-            finally
-            {
-                PackageOperationLock.Exit();
-            }
-
-            return isExisted;
+                PackageOperationKind.Download => packageOperationItem.PackageDownloadProgressState is PackageDownloadProgressState.Finished,
+                PackageOperationKind.Install or PackageOperationKind.Upgrade => packageOperationItem.PackageInstallProgressState is PackageInstallProgressState.Finished,
+                PackageOperationKind.Uninstall => packageOperationItem.PackageUninstallProgressState is PackageUninstallProgressState.Finished,
+                PackageOperationKind.Repair => packageOperationItem.PackageRepairProgressState is PackageRepairProgressState.Finished,
+                _ => false
+            });
         }
 
         /// <summary>
@@ -2395,35 +1146,7 @@ namespace GetStoreApp.Views.Pages
             {
                 foreach (PackageOperationModel packageOperationItem in PackageOperationCollection)
                 {
-                    if (packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Normal)
-                    {
-                        if (packageOperationItem.PackageOperationKind is PackageOperationKind.Download && packageOperationItem.PackageDownloadProgressState is not PackageDownloadProgressState.Finished)
-                        {
-                            taskCompleted = false;
-                            break;
-                        }
-                        else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Install && packageOperationItem.PackageInstallProgressState is not PackageInstallProgressState.Finished)
-                        {
-                            taskCompleted = false;
-                            break;
-                        }
-                        else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Uninstall && packageOperationItem.PackageUninstallProgressState is not PackageUninstallProgressState.Finished)
-                        {
-                            taskCompleted = false;
-                            break;
-                        }
-                        else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Repair && packageOperationItem.PackageRepairProgressState is not PackageRepairProgressState.Finished)
-                        {
-                            taskCompleted = false;
-                            break;
-                        }
-                        else if (packageOperationItem.PackageOperationKind is PackageOperationKind.Upgrade && packageOperationItem.PackageInstallProgressState is not PackageInstallProgressState.Finished)
-                        {
-                            taskCompleted = false;
-                            break;
-                        }
-                    }
-                    else if (packageOperationItem.PackageOperationResultKind is PackageOperationResultKind.Cancel)
+                    if (!IsFinished(packageOperationItem))
                     {
                         taskCompleted = false;
                         break;
