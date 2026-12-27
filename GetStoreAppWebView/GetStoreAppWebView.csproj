@@ -71,7 +71,7 @@
     <None Remove="Views\Dialogs\ProcessFailedDialog.xaml" />
     <None Remove="Views\Windows\WebViewWindow.xaml" />
     
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" GeneratePathProperty="true" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261201100" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
@@ -94,24 +94,12 @@
   </Target>
 
   <!--Native AOT 编译时纠正生成 exe 文件的 OriginalName 和 InternalName-->
-  <Target Name="SetNativeAotFileName"
-        BeforeTargets="CoreCompile"
-        Condition="'$(PublishAot)' == 'true'
-                     and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')
-                     and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win'))
-                     and '$(MSBuildProjectExtension)' == '.csproj'
-                     and '$(DesignTimeBuild)' != 'true'
-                     and '$(Win32Resource)' == ''
-                     and '$(IlcGenerateWin32Resources)' != 'false'">
+  <Target Name="SetNativeAotFileName" BeforeTargets="CoreCompile" Condition="'$(PublishAot)' == 'true'&#xD;&#xA;                     and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')&#xD;&#xA;                     and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win'))&#xD;&#xA;                     and '$(MSBuildProjectExtension)' == '.csproj'&#xD;&#xA;                     and '$(DesignTimeBuild)' != 'true'&#xD;&#xA;                     and '$(Win32Resource)' == ''&#xD;&#xA;                     and '$(IlcGenerateWin32Resources)' != 'false'">
     <PropertyGroup>
       <_NativeAotModuleRsp>$(IntermediateOutputPath)$(MSBuildProjectName).NativeAotModule.rsp</_NativeAotModuleRsp>
       <CompilerResponseFile>$(CompilerResponseFile);$(_NativeAotModuleRsp)</CompilerResponseFile>
     </PropertyGroup>
-    <WriteLinesToFile File="$(_NativeAotModuleRsp)"
-                      Lines="/modulename:&quot;$(TargetName).exe&quot;"
-                      Encoding="UTF-8"
-                      Overwrite="true"
-                      WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_NativeAotModuleRsp)" Lines="/modulename:&quot;$(TargetName).exe&quot;" Encoding="UTF-8" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <ItemGroup>
       <CustomAdditionalCompileInputs Include="$(_NativeAotModuleRsp)" />
       <FileWrites Include="$(_NativeAotModuleRsp)" />
